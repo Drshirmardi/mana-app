@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /* JADX INFO: loaded from: classes2.dex */
-public class SectionListData_PsychoAdapter extends RecyclerView.Adapter<SingleItemRowHolder> {
+public class SectionListData_PsychoAdapter extends RecyclerView.Adapter<SectionListData_PsychoAdapter.SingleItemRowHolder> {
     private List<String> items_url;
     private Context mContext;
     private MyOnClickListener myOnClickListener;

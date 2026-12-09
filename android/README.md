@@ -2,8 +2,8 @@
 
 Open this `android` folder in Android Studio.
 
-`app/src/main/java` and `app/src/main/res-apktool` contain the recovered Java code and decoded Android resources from `input/Mana_1.4.apk`. Decompiled code may need manual correction where APK bytecode did not preserve the original source exactly.
+`app/src/main/java` contains Java recovered from the supplied APK. `app/src/main/res-apktool` and `app/src/main/assets-apktool` contain decoded resources. The reconstructed project keeps the APK package id and supports API 16 and later. Decompiled source can differ from the original source and may need manual corrections.
 
-Build outputs go in `output/` and are ignored by Git. Local SDK configuration and signing keys are also ignored.
+Build a debug APK with `gradlew assembleDebug`. The resulting file is `app/build/outputs/apk/debug/app-debug.apk`. Local copies can go in `output/`, which Git ignores.
 
-The original Android Studio project and Gradle source were not present in the supplied files. This project is reconstructed from the APK. The reference APK is kept in `input/`.
+The original Android Studio project and signing key were not included. Debug builds use a debug key and cannot update an existing release-signed installation.

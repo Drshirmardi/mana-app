@@ -412,15 +412,16 @@ public class IabHelper {
         new Thread(new Runnable() { // from class: ir.acupuncture.platform.util.IabHelper.2
             @Override // java.lang.Runnable
             public void run() {
-                final Inventory inventoryQueryInventory;
-                final IabResult iabResult = new IabResult(0, "Inventory refresh successful.");
+                Inventory inventoryQueryInventory = null;
+                IabResult iabResult = new IabResult(0, "Inventory refresh successful.");
                 try {
                     inventoryQueryInventory = IabHelper.this.queryInventory(z, list);
                 } catch (IabException e) {
                     FirebaseCrashlytics.getInstance().recordException(e);
                     iabResult = e.getResult();
-                    inventoryQueryInventory = null;
                 }
+                final Inventory resultInventory = inventoryQueryInventory;
+                final IabResult result = iabResult;
                 IabHelper.this.flagEndAsync();
                 if (IabHelper.this.mDisposed || queryInventoryFinishedListener == null) {
                     return;
@@ -428,7 +429,7 @@ public class IabHelper {
                 handler.post(new Runnable() { // from class: ir.acupuncture.platform.util.IabHelper.2.1
                     @Override // java.lang.Runnable
                     public void run() {
-                        queryInventoryFinishedListener.onQueryInventoryFinished(iabResult, inventoryQueryInventory);
+                        queryInventoryFinishedListener.onQueryInventoryFinished(result, resultInventory);
                     }
                 });
             }
@@ -573,9 +574,8 @@ public class IabHelper {
                 }
                 return IABHELPER_BAD_RESPONSE;
             } catch (Exception e2) {
-                e = e2;
+                e2.printStackTrace();
             }
-            e.printStackTrace();
         } while (!TextUtils.isEmpty(string));
         if (z) {
             return IABHELPER_VERIFICATION_FAILED;

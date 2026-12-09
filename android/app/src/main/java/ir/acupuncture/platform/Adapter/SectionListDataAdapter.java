@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /* JADX INFO: loaded from: classes2.dex */
-public class SectionListDataAdapter extends RecyclerView.Adapter<SingleItemRowHolder> {
+public class SectionListDataAdapter extends RecyclerView.Adapter<SectionListDataAdapter.SingleItemRowHolder> {
     private String TAG = getClass().getSimpleName();
     private List<String> items_url;
     private Context mContext;

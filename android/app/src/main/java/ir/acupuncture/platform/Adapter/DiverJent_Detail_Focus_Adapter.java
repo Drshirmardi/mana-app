@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /* JADX INFO: loaded from: classes2.dex */
-public class DiverJent_Detail_Focus_Adapter extends RecyclerView.Adapter<NormalViewHolder> implements MyOnClickListener {
+public class DiverJent_Detail_Focus_Adapter extends RecyclerView.Adapter<DiverJent_Detail_Focus_Adapter.NormalViewHolder> implements MyOnClickListener {
     private static final String TAG = "MovieAdapter";
     private final Activity activity;
     private final String lang;

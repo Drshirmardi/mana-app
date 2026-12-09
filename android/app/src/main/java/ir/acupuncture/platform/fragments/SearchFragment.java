@@ -316,7 +316,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onProgressUpdate(Integer... numArr) {
-            super.onProgressUpdate((Object[]) numArr);
+            super.onProgressUpdate(numArr);
         }
 
         /* JADX INFO: Access modifiers changed from: protected */
@@ -417,7 +417,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onProgressUpdate(Integer... numArr) {
-            super.onProgressUpdate((Object[]) numArr);
+            super.onProgressUpdate(numArr);
         }
 
         /* JADX INFO: Access modifiers changed from: protected */
@@ -696,7 +696,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onProgressUpdate(Integer... numArr) {
-            super.onProgressUpdate((Object[]) numArr);
+            super.onProgressUpdate(numArr);
             Log.e(this.TAG + " TestAsync", "You are in progress update ... " + numArr[0]);
         }
 
@@ -739,7 +739,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onProgressUpdate(Integer... numArr) {
-            super.onProgressUpdate((Object[]) numArr);
+            super.onProgressUpdate(numArr);
             Log.e(this.TAG + " TestAsync", "You are in progress update ... " + numArr[0]);
         }
 
@@ -782,7 +782,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onProgressUpdate(Integer... numArr) {
-            super.onProgressUpdate((Object[]) numArr);
+            super.onProgressUpdate(numArr);
             Log.e(this.TAG + " TestAsync", "You are in progress update ... " + numArr[0]);
         }
 
@@ -825,7 +825,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onProgressUpdate(Integer... numArr) {
-            super.onProgressUpdate((Object[]) numArr);
+            super.onProgressUpdate(numArr);
             Log.e(this.TAG + " TestAsync", "You are in progress update ... " + numArr[0]);
         }
 

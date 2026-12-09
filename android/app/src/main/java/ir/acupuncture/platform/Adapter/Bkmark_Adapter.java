@@ -32,7 +32,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /* JADX INFO: loaded from: classes2.dex */
-public class Bkmark_Adapter extends RecyclerView.Adapter<viewHoder> {
+public class Bkmark_Adapter extends RecyclerView.Adapter<Bkmark_Adapter.viewHoder> {
     private static final int DISHARMONY = 4;
     private static final int DIVER = 2;
     private static final int PSYCHO = 1;
@@ -163,11 +163,11 @@ public class Bkmark_Adapter extends RecyclerView.Adapter<viewHoder> {
                         switch (methodId2) {
                             case "Disharmony":
                                 Bkmark_Adapter bkmark_Adapter = Bkmark_Adapter.this;
-                                bkmark_Adapter.openFragment(Disharmony_Detail_Fragment.newInstance(bkmark_Adapter.getPersianMethodName("دیس هارمونی/"), bookmark.getObjectId()));
+                                bkmark_Adapter.openFragment(Disharmony_Detail_Fragment.newInstance(bkmark_Adapter.getPersianMethodName("Ã˜Â¯Ã›Å’Ã˜Â³ Ã™â€¡Ã˜Â§Ã˜Â±Ã™â€¦Ã™Ë†Ã™â€ Ã›Å’/"), bookmark.getObjectId()));
                                 break;
                             case "Shortcut":
                                 Bkmark_Adapter bkmark_Adapter2 = Bkmark_Adapter.this;
-                                bkmark_Adapter2.openFragment(Shortcut_Detail_Fragment.newInstance(bkmark_Adapter2.getPersianMethodName("شورت کات اکسترا/"), bookmark.getObjectId()));
+                                bkmark_Adapter2.openFragment(Shortcut_Detail_Fragment.newInstance(bkmark_Adapter2.getPersianMethodName("Ã˜Â´Ã™Ë†Ã˜Â±Ã˜Âª ÃšÂ©Ã˜Â§Ã˜Âª Ã˜Â§ÃšÂ©Ã˜Â³Ã˜ÂªÃ˜Â±Ã˜Â§/"), bookmark.getObjectId()));
                                 break;
                             case "Tung":
                                 Bkmark_Adapter bkmark_Adapter3 = Bkmark_Adapter.this;
@@ -177,7 +177,7 @@ public class Bkmark_Adapter extends RecyclerView.Adapter<viewHoder> {
                                 Bkmark_Adapter.this.openFragment(Diverjent_Detail_Fragment.newInstance(bookmark.getObjectNameFa(), bookmark.getObjectNameEn(), bookmark.getObjectId(), Bkmark_Adapter.this.dbHelper.getDiverjentOfPain_diverId(bookmark.getObjectId())));
                                 break;
                             case "Psychotype":
-                                Bkmark_Adapter.this.openFragment(Psycho_Pain_Detail_Fragment.newInstance("سایکوتایپ/" + Bkmark_Adapter.this.dbHelper.getPsyChoType(Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId()).getNameFa(), Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId(), bookmark.getObjectId(), bookmark.getObjectNameFa(), bookmark.getObjectNameFa()));
+                                Bkmark_Adapter.this.openFragment(Psycho_Pain_Detail_Fragment.newInstance("Ã˜Â³Ã˜Â§Ã›Å’ÃšÂ©Ã™Ë†Ã˜ÂªÃ˜Â§Ã›Å’Ã™Â¾/" + Bkmark_Adapter.this.dbHelper.getPsyChoType(Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId()).getNameFa(), Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId(), bookmark.getObjectId(), bookmark.getObjectNameFa(), bookmark.getObjectNameFa()));
                                 break;
                         }
                     }
@@ -267,11 +267,11 @@ public class Bkmark_Adapter extends RecyclerView.Adapter<viewHoder> {
                         switch (methodId2) {
                             case "Disharmony":
                                 Bkmark_Adapter bkmark_Adapter = Bkmark_Adapter.this;
-                                bkmark_Adapter.openFragment(Disharmony_Detail_Fragment.newInstance(bkmark_Adapter.getPersianMethodName("دیس هارمونی/"), bookmark.getObjectId()));
+                                bkmark_Adapter.openFragment(Disharmony_Detail_Fragment.newInstance(bkmark_Adapter.getPersianMethodName("Ã˜Â¯Ã›Å’Ã˜Â³ Ã™â€¡Ã˜Â§Ã˜Â±Ã™â€¦Ã™Ë†Ã™â€ Ã›Å’/"), bookmark.getObjectId()));
                                 break;
                             case "Shortcut":
                                 Bkmark_Adapter bkmark_Adapter2 = Bkmark_Adapter.this;
-                                bkmark_Adapter2.openFragment(Shortcut_Detail_Fragment.newInstance(bkmark_Adapter2.getPersianMethodName("شورت کات اکسترا/"), bookmark.getObjectId()));
+                                bkmark_Adapter2.openFragment(Shortcut_Detail_Fragment.newInstance(bkmark_Adapter2.getPersianMethodName("Ã˜Â´Ã™Ë†Ã˜Â±Ã˜Âª ÃšÂ©Ã˜Â§Ã˜Âª Ã˜Â§ÃšÂ©Ã˜Â³Ã˜ÂªÃ˜Â±Ã˜Â§/"), bookmark.getObjectId()));
                                 break;
                             case "Tung":
                                 Bkmark_Adapter bkmark_Adapter3 = Bkmark_Adapter.this;
@@ -281,7 +281,7 @@ public class Bkmark_Adapter extends RecyclerView.Adapter<viewHoder> {
                                 Bkmark_Adapter.this.openFragment(Diverjent_Detail_Fragment.newInstance(bookmark.getObjectNameFa(), bookmark.getObjectNameFa(), bookmark.getObjectId(), Bkmark_Adapter.this.dbHelper.getDiverjentOfPain_diverId(bookmark.getObjectId())));
                                 break;
                             case "Psychotype":
-                                Bkmark_Adapter.this.openFragment(Psycho_Pain_Detail_Fragment.newInstance("سایکوتایپ/" + Bkmark_Adapter.this.dbHelper.getPsyChoType(Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId()).getNameFa(), Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId(), bookmark.getObjectId(), bookmark.getObjectNameFa(), bookmark.getObjectNameFa()));
+                                Bkmark_Adapter.this.openFragment(Psycho_Pain_Detail_Fragment.newInstance("Ã˜Â³Ã˜Â§Ã›Å’ÃšÂ©Ã™Ë†Ã˜ÂªÃ˜Â§Ã›Å’Ã™Â¾/" + Bkmark_Adapter.this.dbHelper.getPsyChoType(Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId()).getNameFa(), Bkmark_Adapter.this.dbHelper.getPsyChoType_Pain_bkmark(bookmark.getObjectId()).getPId(), bookmark.getObjectId(), bookmark.getObjectNameFa(), bookmark.getObjectNameFa()));
                                 break;
                         }
                     }
@@ -315,15 +315,15 @@ public class Bkmark_Adapter extends RecyclerView.Adapter<viewHoder> {
         str.hashCode();
         switch (str) {
             case "Disharmony":
-                return "دیس هارمونی";
+                return "Ã˜Â¯Ã›Å’Ã˜Â³ Ã™â€¡Ã˜Â§Ã˜Â±Ã™â€¦Ã™Ë†Ã™â€ Ã›Å’";
             case "Shortcut":
-                return "شورت کات اکسترا";
+                return "Ã˜Â´Ã™Ë†Ã˜Â±Ã˜Âª ÃšÂ©Ã˜Â§Ã˜Âª Ã˜Â§ÃšÂ©Ã˜Â³Ã˜ÂªÃ˜Â±Ã˜Â§";
             case "Tung":
-                return "تانگ";
+                return "Ã˜ÂªÃ˜Â§Ã™â€ ÃšÂ¯";
             case "Diverjent":
-                return "دایورجنت";
+                return "Ã˜Â¯Ã˜Â§Ã›Å’Ã™Ë†Ã˜Â±Ã˜Â¬Ã™â€ Ã˜Âª";
             case "Psychotype":
-                return "سایکوتایپ";
+                return "Ã˜Â³Ã˜Â§Ã›Å’ÃšÂ©Ã™Ë†Ã˜ÂªÃ˜Â§Ã›Å’Ã™Â¾";
             default:
                 return "";
         }

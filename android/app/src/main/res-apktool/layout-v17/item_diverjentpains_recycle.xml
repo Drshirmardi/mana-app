@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:background="@color/white" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="6.0dp" android:layout_marginRight="16.0dp" android:layout_marginBottom="6.0dp" android:minHeight="88.0dp" app:cardBackgroundColor="@color/white" app:cardCornerRadius="8.0dp" app:cardElevation="5.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/card_list_item" android:background="@drawable/slctor_main_item" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ImageView android:id="@id/blue_img_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/rectangle_51" android:layout_alignParentLeft="true" />
+        <ImageView android:id="@id/blue_img_right" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/rectangle_right" android:layout_alignParentRight="true" />
+        <TextView android:textSize="14.0dp" android:textStyle="bold" android:textColor="#505050" android:gravity="left" android:id="@id/title_item" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="4.0dp" android:layout_marginRight="12.0dp" android:text="stomach" android:layout_toRightOf="@id/blue_img" android:layout_centerVertical="true" android:textDirection="anyRtl" />
+    </RelativeLayout>
+</androidx.cardview.widget.CardView>

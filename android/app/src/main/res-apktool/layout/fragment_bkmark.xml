@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="#fdfbfb" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/search_relative" android:layout_width="match_parent" android:layout_height="56.0dp">
+        <TextView android:textSize="20.0dp" android:textColor="#404040" android:id="@id/txt_bkmark" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="24.0dp" android:layout_marginTop="16.0dp" android:layout_marginRight="24.0dp" android:text="@string/bkmark" android:layout_centerVertical="true" />
+        <View android:id="@id/appname_view" android:background="#909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+    </RelativeLayout>
+    <TextView android:textSize="16.0dp" android:textColor="#909090" android:gravity="center" android:id="@id/empty_list" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="60.0dp" android:text="@string/no_bkmark" android:layout_below="@id/search_relative" android:layout_centerInParent="true" android:layout_centerHorizontal="true" />
+    <androidx.recyclerview.widget.RecyclerView android:orientation="vertical" android:id="@id/bk_mark_recycler" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="8.0dp" android:layout_below="@id/search_relative" />
+    <FrameLayout android:id="@id/nothing_bkmark" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="75.0dp" android:layout_below="@id/search_relative" android:layout_centerHorizontal="true">
+        <RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <ImageView android:id="@id/img_search_style" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/bookmark_style" android:layout_centerHorizontal="true" />
+            <TextView android:textSize="12.0dp" android:textColor="#909090" android:id="@id/txt_fram" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" android:text="@string/bkmark_txt" android:layout_below="@id/img_search_style" android:layout_centerHorizontal="true" />
+        </RelativeLayout>
+    </FrameLayout>
+</RelativeLayout>

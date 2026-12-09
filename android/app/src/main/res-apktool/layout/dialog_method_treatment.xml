@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="10.0dp" android:minWidth="150.0dp" android:minHeight="100.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:background="#ffffff" android:layout_width="match_parent" android:layout_height="match_parent">
+        <TextView android:textSize="12.0dp" android:textColor="#3b46ea" android:layout_gravity="center_horizontal" android:id="@id/txt_detail_item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7.0dp" android:layout_marginBottom="5.0dp" android:text="@string/more_treatment_ways" />
+        <View android:id="@id/shadow_view" android:background="#909090" android:layout_width="match_parent" android:layout_height="1.0dp" />
+        <ScrollView android:gravity="right" android:layout_gravity="right" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:layout_weight="1.0">
+            <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <LinearLayout android:gravity="right" android:layout_gravity="center_horizontal" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <Button android:textSize="12.0dp" android:id="@id/tang_btn" android:background="@drawable/slctor_setting_btn" android:layout_width="110.0dp" android:layout_height="40.0dp" android:layout_margin="10.0dp" android:text="@string/tung" />
+                    <Button android:textSize="12.0dp" android:id="@id/psycho_btn" android:background="@drawable/slctor_setting_btn" android:visibility="gone" android:layout_width="110.0dp" android:layout_height="40.0dp" android:layout_margin="10.0dp" android:text="@string/psychotype" />
+                    <Button android:textSize="12.0dp" android:id="@id/diver_btn" android:background="@drawable/slctor_setting_btn" android:layout_width="110.0dp" android:layout_height="40.0dp" android:layout_margin="10.0dp" android:text="@string/divergent" />
+                </LinearLayout>
+                <LinearLayout android:layout_gravity="center_horizontal" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <Button android:textSize="14.0dp" android:id="@id/shortcut_btn" android:background="@drawable/slctor_setting_btn" android:layout_width="110.0dp" android:layout_height="40.0dp" android:layout_margin="10.0dp" android:text="@string/shortcut_extra" />
+                    <Button android:textSize="12.0dp" android:id="@id/disharmony_btn" android:background="@drawable/slctor_setting_btn" android:layout_width="110.0dp" android:layout_height="40.0dp" android:layout_margin="10.0dp" android:text="@string/disharmony" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+        <Button android:textSize="12.0dp" android:layout_gravity="center|bottom" android:id="@id/close_dialog" android:background="@drawable/detail_psycho_dialog_btn" android:layout_width="104.0dp" android:layout_height="30.0dp" android:layout_marginTop="24.0dp" android:layout_marginBottom="8.0dp" android:text="@string/close_dialog" android:layout_centerHorizontal="true" />
+    </LinearLayout>
+</LinearLayout>

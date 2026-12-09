@@ -4,3 +4,5 @@ output/
 local.properties
 *.jks
 *.keystore
+.tools/
+.work/

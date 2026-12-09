@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:id="@id/card_item3" android:background="@color/white" android:layout_width="match_parent" android:layout_height="154.0dp" android:layout_marginTop="8.0dp" android:layout_marginBottom="8.0dp" app:cardBackgroundColor="@color/white" app:cardCornerRadius="8.0dp" app:cardElevation="5.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="154.0dp">
+        <TextView android:textColor="#3b46ea" android:id="@id/child_textView" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="24.0dp" android:layout_marginTop="6.0dp" android:layout_marginBottom="4.0dp" android:text="TextView" android:layout_alignParentTop="true" />
+        <View android:id="@id/appname_view" android:background="#909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_below="@id/child_textView" />
+        <androidx.recyclerview.widget.RecyclerView android:orientation="horizontal" android:id="@id/rv_child" android:paddingLeft="10.0dp" android:paddingRight="10.0dp" android:layout_width="match_parent" android:layout_height="115.0dp" android:layout_marginTop="10.0dp" android:layout_marginBottom="4.0dp" android:layout_below="@id/appname_view" android:layout_centerHorizontal="true" />
+    </RelativeLayout>
+</androidx.cardview.widget.CardView>

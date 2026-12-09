@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="#fdfbfb" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/detail_relative" android:background="@drawable/tlbar_gradient" android:layout_width="match_parent" android:layout_height="56.0dp">
+        <ImageView android:id="@id/back_detail" android:background="?android:selectableItemBackground" android:focusable="true" android:clickable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_back" android:layout_centerVertical="true" />
+        <RelativeLayout android:id="@id/rel_short" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="40.0dp" android:layout_marginRight="40.0dp" android:layout_centerVertical="true">
+            <TextView android:textSize="10.0dp" android:textColor="#8affffff" android:id="@id/txt_title_before" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="3.0dp" android:layout_marginRight="3.0dp" android:text="Stomach" android:layout_centerVertical="true" android:textDirection="rtl" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="20.0dp" android:layout_marginRight="20.0dp" android:layout_centerVertical="true">
+                <TextView android:textSize="16.0dp" android:textColor="#ffffff" android:id="@id/txt_title_after" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stomach" />
+            </FrameLayout>
+        </RelativeLayout>
+        <LinearLayout android:orientation="vertical" android:id="@id/lin_long" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="40.0dp" android:layout_marginRight="40.0dp" android:layout_centerVertical="true">
+            <TextView android:textSize="10.0dp" android:textColor="#8affffff" android:layout_gravity="right" android:id="@id/txt_title_before2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="3.0dp" android:layout_marginRight="3.0dp" android:text="Stomach" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true">
+                <TextView android:textSize="15.0dp" android:textColor="#ffffff" android:id="@id/txt_title_after2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stomach" />
+            </FrameLayout>
+        </LinearLayout>
+        <View android:id="@id/appname_view" android:background="#909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+        <ImageView android:id="@id/bkmark_img" android:background="?android:selectableItemBackground" android:focusable="true" android:clickable="true" android:layout_width="40.0dp" android:layout_height="40.0dp" android:layout_marginLeft="5.0dp" android:layout_marginRight="5.0dp" android:src="@drawable/ic_bookmark" android:tint="@color/white" android:layout_centerVertical="true" />
+    </RelativeLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:layout_below="@id/detail_relative">
+        <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <include android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="8.0dp" android:layout_marginBottom="8.0dp" layout="@layout/item1_detail_fragment" />
+            <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="8.0dp" android:layout_marginBottom="8.0dp" android:layout_below="@id/card_item1" layout="@layout/item2_detail_fragment" />
+            <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginRight="8.0dp" android:layout_marginBottom="8.0dp" android:layout_below="@id/card_item2" layout="@layout/item3_detail_fragment" />
+            <androidx.recyclerview.widget.RecyclerView android:orientation="vertical" android:id="@id/detail_recycler" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="8.0dp" android:layout_below="@id/card_item3" />
+        </RelativeLayout>
+    </ScrollView>
+</RelativeLayout>

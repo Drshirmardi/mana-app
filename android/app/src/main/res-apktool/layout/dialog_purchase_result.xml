@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="10.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:background="#ffffff" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:textSize="14.0dp" android:textColor="#3b46ea" android:layout_gravity="center_horizontal" android:id="@id/txt_purchase_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7.0dp" android:layout_marginBottom="5.0dp" />
+        <View android:id="@id/shadow_view" android:background="#909090" android:layout_width="match_parent" android:layout_height="1.0dp" />
+        <TextView android:textSize="12.0dp" android:textColor="#212121" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/txt_purchase_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="14.0dp" android:layout_marginTop="5.0dp" android:layout_marginRight="14.0dp" android:layout_marginBottom="5.0dp" android:text="" />
+        <Button android:textSize="12.0dp" android:layout_gravity="center|bottom" android:id="@id/btn_close_dialog" android:background="@drawable/detail_psycho_dialog_btn" android:layout_width="104.0dp" android:layout_height="24.0dp" android:layout_marginTop="24.0dp" android:layout_marginBottom="8.0dp" android:text="@string/close_dialog" android:layout_centerHorizontal="true" />
+    </LinearLayout>
+</LinearLayout>

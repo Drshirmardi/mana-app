@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:icon="@drawable/home_btm_slctor" android:id="@id/navigation_home" android:title="" />
+    <item android:icon="@drawable/search_btm_slctor" android:id="@id/navigation_search" android:title="" />
+    <item android:icon="@drawable/bkmark_btm_slctor" android:id="@id/navigation_bkmark" android:title="" />
+    <item android:icon="@drawable/setting_btm_slctor" android:id="@id/navigation_setting" android:title="" />
+</menu>

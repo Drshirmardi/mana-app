@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="#fdfbfb" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/container" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_above="@id/bottom_navigation" />
+        <com.google.android.material.bottomnavigation.BottomNavigationView android:layout_gravity="bottom" android:id="@id/bottom_navigation" android:background="@color/btm_bg" android:layout_width="match_parent" android:layout_height="40.0dp" android:layout_alignParentBottom="true" app:itemIconSize="32.0dp" app:labelVisibilityMode="unlabeled" app:menu="@menu/bottom_navigation_menu" />
+        <FrameLayout android:id="@id/contentFrame" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_above="@id/bottom_navigation">
+            <View android:layout_gravity="bottom" android:id="@id/shadow_view" android:background="@drawable/shadow_btm" android:layout_width="match_parent" android:layout_height="3.0dp" />
+        </FrameLayout>
+    </RelativeLayout>
+</RelativeLayout>

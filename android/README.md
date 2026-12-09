@@ -1,7 +1,9 @@
 # Android app
 
-`input/Mana_1.4.apk` is the supplied compiled app and is kept as a reference build.
+Open this `android` folder in Android Studio.
 
-Place the Android source project in this folder when it is available. The uploaded APK does not contain the Gradle project or original Java/Kotlin source, so it cannot produce a rebuilt app by itself.
+`app/src/main/java` and `app/src/main/res-apktool` contain the recovered Java code and decoded Android resources from `input/Mana_1.4.apk`. Decompiled code may need manual correction where APK bytecode did not preserve the original source exactly.
 
-Put local build results in `output/`. Build outputs, Gradle caches, local SDK settings, and signing keys are ignored by Git.
+Build outputs go in `output/` and are ignored by Git. Local SDK configuration and signing keys are also ignored.
+
+The original Android Studio project and Gradle source were not present in the supplied files. This project is reconstructed from the APK. The reference APK is kept in `input/`.

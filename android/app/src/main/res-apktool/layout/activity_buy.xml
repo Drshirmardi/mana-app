@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:layout_gravity="center" android:id="@id/screen_wait" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/wait" />
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/screen_main" android:visibility="visible" android:layout_width="match_parent" android:layout_height="match_parent">
+        <TextView android:textSize="14.0dp" android:textColor="@color/colorAccent" android:id="@id/p_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="20.0dp" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="20.0dp">
+            <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="20.0dp" android:src="@drawable/buy_gas" android:onClick="onBuyGasButtonClicked" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

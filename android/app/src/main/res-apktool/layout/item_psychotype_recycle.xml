@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:background="@drawable/slctor_main_item" android:layout_width="match_parent" android:layout_height="100.0dp" android:layout_marginLeft="16.0dp" android:layout_marginTop="5.0dp" android:layout_marginRight="16.0dp" android:layout_marginBottom="13.0dp" app:cardBackgroundColor="@color/white" app:cardCornerRadius="8.0dp" app:cardElevation="3.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/rel_psycho_item" android:background="@drawable/slctor_main_item" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/fram_psycho" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentRight="true" android:layout_centerHorizontal="true" android:layout_centerVertical="true">
+            <ImageView android:id="@id/psycho_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_skeleton" />
+        </FrameLayout>
+        <RelativeLayout android:id="@id/rel_detail" android:background="@drawable/slctor_psycho_item_btn" android:layout_width="74.0dp" android:layout_height="24.0dp" android:layout_marginLeft="34.0dp" android:layout_marginTop="8.0dp" android:layout_below="@id/normal_title_item">
+            <TextView android:textSize="12.0dp" android:textColor="#3b46ea" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/detail" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/rel_descrip" android:background="@drawable/slctor_psycho_item_btn" android:layout_width="74.0dp" android:layout_height="24.0dp" android:layout_marginLeft="5.0dp" android:layout_marginTop="8.0dp" android:layout_toRightOf="@id/rel_detail" android:layout_below="@id/normal_title_item">
+            <TextView android:textSize="12.0dp" android:textColor="#3b46ea" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/descrip" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+        </RelativeLayout>
+        <ImageView android:id="@id/img_show" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:src="@drawable/mask_group_26" android:layout_centerVertical="true" />
+        <TextView android:textSize="12.0dp" android:textStyle="bold" android:textColor="#3b46ea" android:gravity="center" android:id="@id/normal_title_item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="stomach" android:layout_toLeftOf="@id/fram_psycho" android:layout_centerVertical="true" />
+    </RelativeLayout>
+</androidx.cardview.widget.CardView>

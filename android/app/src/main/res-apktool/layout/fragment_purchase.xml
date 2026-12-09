@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="#fdfbfb" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/purchase_relative" android:layout_width="match_parent" android:layout_height="56.0dp">
+        <ImageView android:id="@id/back_purchase" android:background="?android:selectableItemBackground" android:focusable="true" android:clickable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_back" android:layout_centerVertical="true" />
+        <TextView android:textSize="20.0dp" android:textColor="#404040" android:gravity="center_vertical" android:id="@id/txt_purchase_tlbar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="44.0dp" android:layout_marginTop="16.0dp" android:layout_marginRight="44.0dp" android:text="@string/purchase" android:layout_centerVertical="true" />
+        <View android:id="@id/appname_view" android:background="#909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+    </RelativeLayout>
+    <include android:layout_gravity="center_horizontal" android:id="@id/purchase_item" android:layout_width="92.0dp" android:layout_height="104.0dp" android:layout_marginTop="12.0dp" android:layout_below="@id/purchase_relative" android:layout_centerHorizontal="true" layout="@layout/item_premium_home_recycle" />
+    <TextView android:textSize="16.0dp" android:textColor="#404040" android:gravity="center_horizontal" android:layout_gravity="center_horizontal" android:id="@id/txt_purchase" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:text="@string/purchase_txt" android:layout_below="@id/purchase_item" android:layout_centerHorizontal="true" />
+    <LinearLayout android:orientation="vertical" android:id="@id/lin_purchase" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="40.0dp" android:layout_below="@id/txt_purchase">
+        <View android:id="@id/vi1" android:background="#8a909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+        <RelativeLayout android:layout_width="match_parent" android:layout_height="50.0dp">
+            <TextView android:textSize="14.0dp" android:textColor="#404040" android:ellipsize="end" android:id="@id/txt_chest" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:text="@string/chest" android:layout_centerVertical="true" />
+            <RelativeLayout android:layout_gravity="center" android:id="@id/rel_purchase" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true">
+                <Button android:textSize="14.0dp" android:textColor="#ffffff" android:gravity="center" android:id="@id/btn_purchase_price" android:background="@drawable/slctor_buy" android:layout_width="80.0dp" android:layout_height="32.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:text="@string/buy" android:layout_centerVertical="true" />
+                <TextView android:textSize="14.0dp" android:textColor="#3b46ea" android:id="@id/txt_price_part" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </RelativeLayout>
+        </RelativeLayout>
+        <View android:id="@id/vi2" android:background="#8a909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/btn_linear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_below="@id/lin_purchase">
+        <RelativeLayout android:background="@drawable/bg_buy_app" android:layout_width="wrap_content" android:layout_height="130.0dp">
+            <RelativeLayout android:id="@id/rel1" android:paddingLeft="12.0dp" android:paddingRight="12.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp">
+                <TextView android:textSize="14.0dp" android:textColor="#404040" android:id="@id/txt_all" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="12.0dp" android:layout_marginRight="16.0dp" android:text="@string/purchase_all" />
+                <RelativeLayout android:id="@id/rel_purchase_all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true">
+                    <TextView android:textSize="14.0dp" android:textColor="#fe991e" android:gravity="center" android:layout_gravity="center" android:id="@id/txt_price_app" android:layout_width="80.0dp" android:layout_height="32.0dp" android:layout_marginLeft="16.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="16.0dp" android:text="4000000 \n TOMAN" />
+                </RelativeLayout>
+            </RelativeLayout>
+            <RelativeLayout android:paddingLeft="12.0dp" android:paddingRight="12.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15.0dp" android:layout_below="@id/rel1">
+                <TextView android:textSize="14.0dp" android:textColor="#404040" android:id="@id/des_txt" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="12.0dp" android:layout_marginRight="16.0dp" android:text="@string/dis_purchase" />
+                <RelativeLayout android:id="@id/rel_purchase_all1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true">
+                    <Button android:textSize="14.0dp" android:textColor="#ffffff" android:gravity="center" android:layout_gravity="center" android:id="@id/btn_purchase_price_all" android:background="@drawable/slctor_buy_all_app" android:layout_width="80.0dp" android:layout_height="32.0dp" android:layout_marginLeft="16.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="16.0dp" android:text="@string/buy" />
+                </RelativeLayout>
+            </RelativeLayout>
+        </RelativeLayout>
+        <View android:id="@id/vi3" android:background="#8a909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+    </LinearLayout>
+    <TextView android:textSize="16.0dp" android:textColor="#3b46ea" android:id="@id/txt_state_purchase" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="42.0dp" android:layout_below="@id/btn_linear" android:layout_centerHorizontal="true" />
+    <FrameLayout android:layout_gravity="center" android:id="@id/linear_back_home" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_marginBottom="24.0dp" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true">
+        <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <ImageView android:layout_gravity="center" android:id="@id/img_bk_home" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_circle_back_en" android:layout_below="@id/btn_purchase" android:layout_centerHorizontal="true" />
+            <TextView android:textSize="14.0dp" android:textColor="#3b46ea" android:gravity="center" android:layout_gravity="center" android:id="@id/txt_bk_home" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back_home" />
+        </LinearLayout>
+    </FrameLayout>
+    <LinearLayout android:gravity="center_horizontal" android:layout_gravity="center" android:orientation="vertical" android:id="@id/lin_gmail" android:padding="10.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_marginBottom="24.0dp" android:layout_weight="1.0" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true">
+        <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_gmail" />
+        <TextView android:textSize="14.0dp" android:textColor="#909090" android:gravity="center_horizontal" android:id="@id/txt_contact" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5.0dp" android:text="@string/contact_us" />
+    </LinearLayout>
+</RelativeLayout>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="#fdfbfb" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/setting_relative" android:layout_width="match_parent" android:layout_height="56.0dp">
+        <TextView android:textSize="20.0dp" android:textColor="#404040" android:id="@id/txt_settinh_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="24.0dp" android:layout_marginTop="16.0dp" android:layout_marginRight="24.0dp" android:text="@string/setting" android:layout_centerVertical="true" />
+        <View android:id="@id/appname_view" android:background="#909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+    </RelativeLayout>
+    <ImageView android:id="@id/img_splash" android:layout_width="56.0dp" android:layout_height="56.0dp" android:layout_marginTop="18.0dp" android:src="@drawable/logo" android:layout_below="@id/setting_relative" android:layout_centerHorizontal="true" />
+    <TextView android:textSize="16.0dp" android:textColor="#000000" android:id="@id/txt_appname" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:text="@string/app_name" android:layout_below="@id/img_splash" android:layout_centerHorizontal="true" />
+    <TextView android:textSize="8.0dp" android:textColor="#909090" android:id="@id/txt_version" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4.0dp" android:layout_marginBottom="20.0dp" android:text="Version name" android:layout_below="@id/txt_appname" android:layout_centerHorizontal="true" />
+    <View android:id="@id/view111" android:background="#1c909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginTop="10.0dp" android:layout_marginRight="16.0dp" android:layout_above="@id/rel_allpurchase" />
+    <RelativeLayout android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/rel_allpurchase" android:layout_width="wrap_content" android:layout_height="48.0dp" android:layout_below="@id/txt_version" android:layout_centerVertical="true">
+        <TextView android:textSize="16.0dp" android:textColor="#404040" android:id="@id/all_purchase" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:text="@string/login_txt_setting" android:layout_marginStart="16.0dp" android:layout_marginEnd="16.0dp" />
+        <TextView android:textSize="12.0dp" android:textColor="#979797" android:id="@id/all_purchase1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:text="@string/login_txt_setting1" android:layout_below="@id/all_purchase" android:layout_marginStart="16.0dp" android:layout_marginEnd="16.0dp" />
+        <RelativeLayout android:id="@id/getAll_Purchase" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp">
+            <ProgressBar android:id="@id/progressBar_GetAll" android:visibility="invisible" android:layout_width="30.0dp" android:layout_height="30.0dp" android:layout_marginLeft="40.0dp" android:layout_marginRight="40.0dp" android:minWidth="48.0dp" android:minHeight="48.0dp" android:layout_centerHorizontal="true" android:indeterminateTint="#3b46ea" style="?android:progressBarStyle" />
+            <LinearLayout android:gravity="center" android:id="@id/lin_getall" android:background="@drawable/bg_login_setting" android:layout_width="96.0dp" android:layout_height="24.0dp" android:layout_marginRight="16.0dp" android:layout_centerVertical="true" android:layout_marginStart="16.0dp" android:layout_marginEnd="16.0dp">
+                <TextView android:textSize="12.0dp" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:id="@id/txt_get_all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/login_txt" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+            </LinearLayout>
+        </RelativeLayout>
+    </RelativeLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/rel_lang" android:layout_width="match_parent" android:layout_height="50.0dp" android:layout_below="@id/rel_allpurchase">
+        <View android:id="@id/view1" android:background="#1c909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+        <RelativeLayout android:layout_gravity="center_vertical" android:id="@id/rel_langg" android:layout_width="wrap_content" android:layout_height="48.0dp">
+            <TextView android:textSize="16.0dp" android:textColor="#404040" android:id="@id/txt_lang_click" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:text="@string/language" android:layout_centerVertical="true" android:layout_marginStart="16.0dp" android:layout_marginEnd="16.0dp" />
+            <LinearLayout android:id="@id/lin_slct_lang" android:layout_width="96.0dp" android:layout_height="wrap_content" android:layout_marginRight="16.0dp" android:layout_centerVertical="true" android:layout_marginStart="16.0dp" android:layout_marginEnd="16.0dp">
+                <RelativeLayout android:layout_gravity="center" android:id="@id/rlFa" android:background="@drawable/bg_lang_setting_en" android:layout_width="48.0dp" android:layout_height="24.0dp" android:layout_weight="0.02">
+                    <TextView android:textSize="8.0dp" android:textColor="#3b46ea" android:id="@id/txtFa" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:text="@string/persian" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+                </RelativeLayout>
+                <RelativeLayout android:id="@id/rlEn" android:background="@drawable/bg_lang_setting_fa" android:layout_width="48.0dp" android:layout_height="24.0dp" android:layout_weight="0.2" android:layout_toRightOf="@id/rlEn">
+                    <TextView android:textSize="8.0dp" android:textColor="#3b46ea" android:gravity="center" android:id="@id/txtEn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:text="@string/english" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+                </RelativeLayout>
+            </LinearLayout>
+        </RelativeLayout>
+        <View android:id="@id/view2" android:background="#1c909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_below="@id/txt_lang" android:layout_alignParentBottom="true" />
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/rel_about_us" android:layout_width="match_parent" android:layout_height="50.0dp" android:layout_below="@id/rel_lang">
+        <View android:id="@id/view3" android:background="#1c909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_alignParentBottom="true" />
+        <RelativeLayout android:layout_gravity="center_vertical" android:id="@id/rel_about" android:layout_width="wrap_content" android:layout_height="48.0dp">
+            <TextView android:textSize="16.0dp" android:textColor="#404040" android:id="@id/txt_about_click" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:text="@string/about" android:layout_centerVertical="true" android:layout_marginStart="16.0dp" android:layout_marginEnd="16.0dp" />
+            <LinearLayout android:gravity="center" android:id="@id/lin_more" android:background="@drawable/more_bg" android:layout_width="96.0dp" android:layout_height="24.0dp" android:layout_marginRight="16.0dp" android:layout_centerVertical="true" android:layout_marginStart="16.0dp" android:layout_marginEnd="16.0dp">
+                <TextView android:textSize="12.0dp" android:textColor="@drawable/text_slctor" android:gravity="center" android:layout_gravity="center" android:id="@id/txt_more" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/more" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+            </LinearLayout>
+        </RelativeLayout>
+        <View android:id="@id/view4" android:background="#1c909090" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_below="@id/txt_lang" android:layout_alignParentBottom="true" />
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="20.0dp" android:layout_marginRight="16.0dp" android:layout_marginBottom="40.0dp" android:weightSum="3.0" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true">
+        <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="vertical" android:id="@id/lin_Rate" android:padding="10.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0">
+            <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/mask_group_16" />
+            <TextView android:textSize="14.0dp" android:textColor="#909090" android:gravity="center_horizontal" android:id="@id/txt_rate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5.0dp" android:text="@string/rate" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_horizontal" android:layout_gravity="center" android:orientation="vertical" android:id="@id/lin_gmail" android:padding="10.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_weight="1.0">
+            <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_gmail" />
+            <TextView android:textSize="14.0dp" android:textColor="#909090" android:gravity="center_horizontal" android:id="@id/txt_gmail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5.0dp" android:text="@string/contact_us" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_horizontal" android:layout_gravity="center" android:orientation="vertical" android:id="@id/lin_tlg" android:padding="10.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0">
+            <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_telegram" />
+            <TextView android:textSize="14.0dp" android:textColor="#909090" android:gravity="center_horizontal" android:id="@id/txt_channel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5.0dp" android:text="@string/channel" />
+        </LinearLayout>
+    </LinearLayout>
+</RelativeLayout>

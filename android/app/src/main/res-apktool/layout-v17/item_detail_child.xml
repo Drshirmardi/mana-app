@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/card_item3" android:layout_width="100.0dp" android:layout_height="100.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:id="@id/child_imageView" android:layout_width="100.0dp" android:layout_height="100.0dp" android:layout_marginLeft="4.0dp" android:layout_marginRight="4.0dp" android:scaleType="fitXY" android:minWidth="100.0dp" android:minHeight="100.0dp" android:layout_marginStart="4.0dp" android:layout_marginEnd="4.0dp" />
+</RelativeLayout>

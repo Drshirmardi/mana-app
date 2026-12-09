@@ -14,6 +14,7 @@ import android.os.Vibrator;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import androidx.core.content.ContextCompat;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -424,7 +425,7 @@ public class Diverjent_Detail_Fragment extends Fragment implements MyOnClickList
     @Override // androidx.fragment.app.Fragment
     public void onAttach(Context context) {
         super.onAttach(context);
-        getActivity().registerReceiver(this._onProfileUpdate, new IntentFilter("send_list"));
+        ContextCompat.registerReceiver(getActivity(), this._onProfileUpdate, new IntentFilter("send_list"), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override // androidx.fragment.app.Fragment

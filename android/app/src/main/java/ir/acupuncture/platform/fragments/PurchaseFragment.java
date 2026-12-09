@@ -16,6 +16,7 @@ import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import androidx.core.content.ContextCompat;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -459,7 +460,7 @@ public class PurchaseFragment extends Fragment implements MyOnClickListener {
     @Override // androidx.fragment.app.Fragment
     public void onAttach(Context context) {
         super.onAttach(context);
-        getActivity().registerReceiver(this._onProfileUpdate, new IntentFilter("Send_api"));
+        ContextCompat.registerReceiver(getActivity(), this._onProfileUpdate, new IntentFilter("Send_api"), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override // androidx.fragment.app.Fragment

@@ -6,3 +6,6 @@ local.properties
 *.keystore
 .tools/
 .work/
+
+app/src/main/assets/
+app/src/main/res/

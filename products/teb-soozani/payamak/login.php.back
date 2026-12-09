@@ -1,0 +1,40 @@
+<?php
+$conn = new mysqli("localhost", "manaappi_teb", "#]lbDWe!e?rf", "manaappi_acupuncture");
+if (!$conn) {
+    echo "PHP & MySQL Connection: Error! " . $conn->errno . ' - ' . $conn->error;
+    exit;
+} else {
+
+    $number = $_POST["number"];
+    $client = new SoapClient("http://ippanel.com/class/sms/wsdlservice/server.php?wsdl");
+    $user = "9129375298";
+    $pass = "Modir@5298";
+    $fromNum = "3000505";
+    $toNum = $number;
+    $pattern_code = "24omnvsh74";
+    $activate_code = rand(1000, 9999);
+    $input_data = array("phone" => $number, "verification-code" => $activate_code);
+
+    $client->sendPatternSms($fromNum, $toNum, $user, $pass, $pattern_code, $input_data);
+    $sql = "select * from Login where phone like '$toNum'";
+
+    $count = mysqli_num_rows($conn->query($sql));
+
+    if ($count) {
+
+        $date_now=date('Y-m-d H:i:s');
+        $stmt = $conn->prepare("UPDATE Login SET code = '$activate_code', expire = '$date_now' WHERE phone = $toNum");
+        $stmt->execute();
+
+
+    } else {
+         $expire = date('Y-m-d H:i:s');
+        $stmt = $conn->prepare("INSERT INTO Login(phone,code,expire) VALUES ( $toNum, '$activate_code','$expire')");
+        $stmt->execute();
+        $stmt->execute();
+    }
+
+    echo '{"status":"success","message":"add to sql"}';
+
+
+}

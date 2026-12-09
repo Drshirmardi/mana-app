@@ -1,0 +1,93 @@
+@import url(fontiran.css);
+
+body {
+    direction: rtl;
+}
+
+input, label, p, button, body, textarea {
+    font-family: IRANSans;
+}
+
+input:focus {
+    outline: none;
+}
+
+input[type=submit], button:focus {
+    outline: none;
+}
+
+input[type=submit], button:hover {
+    cursor: pointer;
+}
+
+a:hover {
+    cursor: pointer;
+}
+
+.loader {
+    border: 16px solid #e3e3e3;
+    border-top: 16px solid #3b46ea;
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    animation: spin 2s linear infinite;
+    margin-right: 44%;
+    position: absolute;
+    top: 0;
+    margin-top: 15%;
+}
+
+.alpha {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.05);
+    right: 0;
+    top: 0;
+    position: absolute;
+    display: none;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.btn-back {
+    height: 38px;
+    border: white solid 1px;
+    border-radius: 8px;
+    background-color: white;
+    color: #3b46ea;
+    font-size: 16px;
+    padding-left: 12px;
+    padding-right: 12px;
+    margin-top: 16px;
+    margin-right: 12px;
+    float: right;
+    font-family: "IRANSans Medium";
+}
+
+.btn-back:hover {
+    cursor: pointer;
+}
+
+/*remove counter from input number
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+input[type=file]:hover{
+    cursor: pointer;
+}

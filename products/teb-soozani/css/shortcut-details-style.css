@@ -1,0 +1,48 @@
+.div-half {
+    width: 47%;
+    position: relative;
+    display: inline-block;
+    top: 0;
+    max-height: 70%;
+    float: right;
+    margin: 20px;
+}
+
+#btnSaveDiverjent {
+    width: 40%;
+    height: 40px;
+    margin-bottom: 8px;
+    background-color: #3b46ea;
+    bottom: 0;
+    position: absolute;
+    color: white;
+    border: none;
+    outline: none;
+    margin-right: 55%;
+    border-radius: 4px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.16);
+    display: block;
+}
+
+ul {
+    height: auto;
+}
+
+.img-selector {
+    width: auto;
+    height: 40px;
+    border: 1px solid darkgrey;
+    border-radius: 8px;
+    background-color: white;
+    outline: none;
+    padding: 8px;
+}
+
+.div-point-holder {
+    background-color: #fff;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.16);
+    border-radius: 8px;
+    padding: 8px 16px 8px 16px;
+    display: inline-block;
+    margin-right: 16px;
+}

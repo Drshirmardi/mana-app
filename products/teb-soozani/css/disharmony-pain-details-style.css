@@ -1,0 +1,12 @@
+textarea {
+    min-height: 30%;
+}
+
+ul {
+    max-height: 30%;
+}
+
+.input-name {
+    display: inline-block;
+    width: 180px;
+}

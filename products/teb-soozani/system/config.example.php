@@ -1,8 +1,21 @@
 <?php
 global $config;
+$config['environment'] = 'production';
 $config['salt'] = 'REPLACE_WITH_RANDOM_SECRET';
 $config['db']['user'] = 'DATABASE_USER';
 $config['db']['pass'] = 'DATABASE_PASSWORD';
 $config['db']['db'] = 'DATABASE_NAME';
 $config['db']['name'] = 'localhost';
 $config['opensslKey'] = 'REPLACE_WITH_RANDOM_KEY';
+$config['auth']['otp_hash_key'] = 'REPLACE_WITH_64_HEX_CHARS_FROM_32_RANDOM_BYTES';
+$config['admin']['username'] = 'REPLACE_WITH_ADMIN_USERNAME';
+$config['admin']['password_hash'] = 'REPLACE_WITH_PASSWORD_HASH';
+$config['sms']['mode'] = 'provider';
+$config['sms']['api_key'] = 'REPLACE_WITH_SMS_API_KEY';
+$config['sms']['pattern_code'] = 'REPLACE_WITH_SMS_PATTERN_CODE';
+$config['sms']['line_number'] = 'REPLACE_WITH_SMS_LINE_NUMBER';
+$config['sms']['api_url'] = 'https://api.iranpayamak.com/ws/v1/sms/pattern';
+$config['media']['private_dir'] = '/home/CPANEL_USER/private/mana-media';
+$config['media']['document_root'] = '/home/CPANEL_USER/public_html';
+$config['media']['public_base_url'] = 'https://www.mana-app.ir/products/teb-soozani';
+$config['payment']['enabled'] = false;

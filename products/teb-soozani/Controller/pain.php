@@ -20,6 +20,7 @@ class PainController
 
     public function showPainsOfCategory($type = null)
     {
+        require_once __DIR__ . '/../system/auth.php';
         if ($type == null) {
             $data = json_decode(base64_decode($_REQUEST['data']), true);
             $catId = $data['catId'];
@@ -52,9 +53,17 @@ class PainController
 //            }
 //        }
 
-        if ($type == null)
+        if ($type == null) {
+            $phone = authRequireApiToken();
+            if (authHasActivePlan($phone)) {
+                $response = authUnlockPremiumData($response);
+            } else {
+                $category = $this->db->first('SELECT isPremium FROM Category WHERE id = :id', array('id' => $catId));
+                $response = authRedactPremiumData($response, $category && (string) $category['isPremium'] === '1');
+            }
+            $response = authStripLegacyPurchaseFields($response);
             customEcho($response);
-        else
+        } else
             return $response;
     }
 
@@ -100,33 +109,8 @@ class PainController
     public function uploadImages()
     {
         $response = array();
-
-        /* Getting file name */
         foreach ($_FILES as $filename) {
-
-            /* Location */
-            $location = "upload/" . $filename['name'];
-            $uploadOk = 1;
-            $imageFileType = pathinfo($location, PATHINFO_EXTENSION);
-
-            /* Valid Extensions */
-            $valid_extensions = array("jpg", "jpeg", "png");
-            /* Check file extension */
-            if (!in_array(strtolower($imageFileType), $valid_extensions)) {
-                $uploadOk = 0;
-            }
-
-            if ($uploadOk == 0) {
-                array_push($response, '0');
-            } else {
-                /* Upload file */
-                if (move_uploaded_file($filename['tmp_name'], $location)) {
-                    array_push($response, "https://mana-app.ir/products/teb-soozani/" . $location);
-                } else {
-                    array_push($response, '0');
-                }
-            }
-
+            $response[] = mediaStoreUpload($filename) ?: '0';
         }
         customEcho($response);
     }

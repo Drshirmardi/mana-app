@@ -20,6 +20,7 @@ class DataController
 
     public function showAll()
     {
+        require_once __DIR__ . '/../system/auth.php';
         require_once './Controller/tang.php';
         require_once './Controller/pain.php';
         require_once './Controller/method.php';
@@ -59,37 +60,36 @@ class DataController
             }
         }
 
+        $phone = authRequireApiToken();
+        $response = authHasActivePlan($phone)
+            ? authUnlockPremiumData($response)
+            : authRedactPremiumData($response);
+        $response = authStripLegacyPurchaseFields($response);
+
         customEcho($response);
     }
 
     public function getConf()
     {
-        $sql = 'SELECT * FROM `BillingConf`';
-        $response = $this->db->query($sql, array());
-
+        $response = $this->db->query('SELECT price, durationDays, enabled FROM AppPlan WHERE id = 1', array());
+        if ($response) $response[0]['checkoutEnabled'] = false;
         customEcho($response);
     }
 
     public function changeSetting()
     {
         $data = $_POST['data'];
-
-        $sql = 'SELECT * FROM `BillingConf`';
-        $settings = $this->db->first($sql, array());
-
-        if (is_array($settings)) {
-            $sql = "UPDATE `BillingConf` SET `price`=:price , `sku`=:sku WHERE 1";
-            $this->db->update($sql, $data);
-        } else {
-            $sql = 'INSERT INTO `BillingConf` (`price`, `sku`) VALUES (:price, :sku)';
-            $this->db->insert($sql, $data);
-        }
-
-        if (mysqli_error($this->db->getConnection())) {
+        $price = isset($data['price']) ? trim((string) $data['price']) : '';
+        $duration = isset($data['durationDays']) ? filter_var($data['durationDays'], FILTER_VALIDATE_INT) : false;
+        $enabled = isset($data['enabled']) && (string) $data['enabled'] === '1' ? 1 : 0;
+        if (!preg_match('/^[0-9]{1,12}$/D', $price) || $duration === false || $duration < 1 || $duration > 3650) {
+            http_response_code(400);
             echo '0';
-        } else {
-            echo '1';
+            return;
         }
+        $sql = 'UPDATE AppPlan SET price = :price, durationDays = :durationDays, enabled = :enabled WHERE id = 1';
+        $this->db->update($sql, array('price' => $price, 'durationDays' => $duration, 'enabled' => $enabled));
+        echo mysqli_error($this->db->getConnection()) ? '0' : '1';
 
     }
 

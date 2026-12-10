@@ -112,6 +112,7 @@
  خود را وارد نمایید"</string>
     <string name="press_again_exit">برای خروج دوباره کلیک کنید</string>
     <string name="problem_internet">مشکلی در اتصال اینترنت!</string>
+    <string name="auth_server_update_required">ورود انجام نشد. لطفاً کمی بعد دوباره تلاش کنید.</string>
     <string name="psychotype">سایکوتایپ</string>
     <string name="purchase">خرید</string>
     <string name="purchase_all">خرید تمام بخش ها</string>

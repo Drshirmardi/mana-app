@@ -142,10 +142,10 @@ public class Validation_Activity extends AppCompatActivity {
             @Override // retrofit2.Callback
             public void onResponse(Call<response_login> call, Response<response_login> response) {
                 Validation_Activity.this.loading.setVisibility(8);
-                if (response.body().getStatus() == null || response.body().getStatus().equals("success")) {
+                if (response.isSuccessful() && response.body() != null && "success".equals(response.body().getStatus())) {
                     return;
                 }
-                Toast.makeText(Validation_Activity.this, response.body().getMessage() + "", 0).show();
+                Toast.makeText(Validation_Activity.this, response.body() == null || response.body().getMessage() == null ? Validation_Activity.this.getString(R.string.problem_internet) : response.body().getMessage(), 0).show();
             }
 
             @Override // retrofit2.Callback
@@ -160,8 +160,15 @@ public class Validation_Activity extends AppCompatActivity {
         this.apiInterface.register(getIntent().getStringExtra("phone"), str).enqueue(new Callback<response_login>() { // from class: ir.acupuncture.platform.Activity.UserLogin.Validation_Activity.6
             @Override // retrofit2.Callback
             public void onResponse(Call<response_login> call, Response<response_login> response) {
-                if (response.body().getStatus() != null) {
-                    if (response.body().getStatus().equals("success")) {
+                Validation_Activity.this.loading.setVisibility(8);
+                if (response.isSuccessful() && response.body() != null) {
+                    if ("success".equals(response.body().getStatus())) {
+                        if (response.body().getAccessToken() == null || response.body().getAccessToken().isEmpty()) {
+                            Validation_Activity.this.loading.setVisibility(8);
+                            Toast.makeText(Validation_Activity.this, R.string.auth_server_update_required, 1).show();
+                            return;
+                        }
+                        Validation_Activity.this.mainViewModel.Save_Access_Token(Validation_Activity.this, response.body().getAccessToken());
                         MainViewModel mainViewModel = Validation_Activity.this.mainViewModel;
                         Validation_Activity validation_Activity = Validation_Activity.this;
                         mainViewModel.Save_Login_Number(validation_Activity, validation_Activity.getIntent().getStringExtra("phone"));
@@ -172,11 +179,13 @@ public class Validation_Activity extends AppCompatActivity {
                         return;
                     }
                     Validation_Activity.this.loading.setVisibility(8);
-                    if (response.body().getMessage().equals("wrong")) {
+                    if ("wrong".equals(response.body().getMessage())) {
                         Toast.makeText(Validation_Activity.this, R.string.wrong_code, 0).show();
                     } else {
                         Toast.makeText(Validation_Activity.this, R.string.expire_code, 0).show();
                     }
+                } else {
+                    Toast.makeText(Validation_Activity.this, R.string.problem_internet, 0).show();
                 }
             }
 

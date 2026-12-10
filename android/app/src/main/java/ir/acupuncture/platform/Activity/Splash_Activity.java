@@ -1,13 +1,10 @@
 package ir.acupuncture.platform.Activity;
 
-import android.content.ComponentName;
 import android.content.Intent;
-import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.IBinder;
 import android.util.Base64;
 import android.util.Log;
 import android.view.View;
@@ -18,7 +15,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
-import com.android.vending.billing.IInAppBillingService;
 import com.bumptech.glide.load.Key;
 import ir.acupuncture.platform.Interface.APIInterface_Server;
 import ir.acupuncture.platform.MainActivity;
@@ -34,11 +30,7 @@ import ir.acupuncture.platform.Model.DataModel.TangCat;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
 import ir.acupuncture.platform.database.DBHelper;
 import ir.acupuncture.platform.service.APIClient_Server;
-import ir.acupuncture.platform.util.IabHelper;
-import ir.acupuncture.platform.util.IabResult;
-import ir.acupuncture.platform.util.Inventory;
 import ir.acupuncture.platform.util.Netconnection;
-import ir.acupuncture.platform.util.Purchase;
 import ir.persiscode.subscribebazaar.R;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
@@ -67,43 +59,8 @@ public class Splash_Activity extends AppCompatActivity {
     TextView txt_splash;
     TextView txt_update;
     String TAG = getClass().getSimpleName();
-    IabHelper mHelper = null;
-    private ServiceConnection mServiceConn = null;
-    IInAppBillingService mService = null;
-    ArrayList<String> sku_list = new ArrayList<>();
-    ArrayList<String> cat_id_list = new ArrayList<>();
-    ArrayList<String> list_sku = new ArrayList<>();
-    IabHelper.QueryInventoryFinishedListener mGotInventoryListener = new IabHelper.QueryInventoryFinishedListener() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.7
-        @Override // ir.acupuncture.platform.util.IabHelper.QueryInventoryFinishedListener
-        public void onQueryInventoryFinished(IabResult iabResult, Inventory inventory) {
-            Log.e(Splash_Activity.this.TAG, "Query inventory finished.");
-            if (Splash_Activity.this.mHelper == null || iabResult.isFailure()) {
-                return;
-            }
-            Log.e(Splash_Activity.this.TAG, "Query inventory was successful.");
-            for (int i = 0; i < Splash_Activity.this.sku_list.size(); i++) {
-                Purchase purchase = inventory.getPurchase(Splash_Activity.this.sku_list.get(i));
-                if (purchase != null && Splash_Activity.this.verifyDeveloperPayload(purchase)) {
-                    Log.e(Splash_Activity.this.TAG, "We have gas. Consuming it.");
-                    MainViewModel mainViewModel = Splash_Activity.this.mainViewModel;
-                    Splash_Activity splash_Activity = Splash_Activity.this;
-                    mainViewModel.Save_Buyed_item_Sku(splash_Activity, splash_Activity.cat_id_list.get(i), "1");
-                }
-            }
-        }
-    };
-    IabHelper.OnConsumeFinishedListener mConsumeFinishedListener = new IabHelper.OnConsumeFinishedListener() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.8
-        @Override // ir.acupuncture.platform.util.IabHelper.OnConsumeFinishedListener
-        public void onConsumeFinished(Purchase purchase, IabResult iabResult) {
-            if (Splash_Activity.this.mHelper == null) {
-                return;
-            }
-            if (iabResult.isSuccess()) {
-                Log.e(Splash_Activity.this.TAG, "Consumption successful. Provisioning.");
-            }
-            Log.e(Splash_Activity.this.TAG, "End consumption flow.");
-        }
-    };
+
+
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity
     protected void onCreate(Bundle bundle) {
@@ -116,7 +73,6 @@ public class Splash_Activity extends AppCompatActivity {
         SharedPreferences sharedPreferences = getSharedPreferences("prefs", 0);
         this.pref = sharedPreferences;
         this.editor = sharedPreferences.edit();
-        this.list_sku = new ArrayList<>();
         AppCompatDelegate.setDefaultNightMode(1);
         TextView textView = (TextView) findViewById(R.id.txt_update);
         this.txt_update = textView;
@@ -130,86 +86,51 @@ public class Splash_Activity extends AppCompatActivity {
                 this.mainViewModel.Product_Regular(this, this.txt_splash);
             }
         }
-        bazaar();
-        if (Netconnection.isOnline(this)) {
-            Log.e(this.TAG, "onCreate: 1 ");
-            GetAllData();
-            GetPriceApp();
+        if (this.mainViewModel.Get_Access_Token().isEmpty()) {
+            clearContentAndRequireLogin();
+        } else if (Netconnection.isOnline(this)) {
+            verifyAccessAndLoad();
         } else {
-            if (this.mainViewModel.Get_FisrtRun().equals("0")) {
-                Log.e(this.TAG, "onCreate: 2");
-                this.try_again.setVisibility(0);
-                this.try_again.setOnClickListener(new View.OnClickListener() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.1
-                    @Override // android.view.View.OnClickListener
-                    public void onClick(View view) {
-                        Log.e(Splash_Activity.this.TAG, "onCreate: 3");
-                        if (Netconnection.isOnline(Splash_Activity.this)) {
-                            Splash_Activity.this.GetAllData();
-                            Splash_Activity.this.GetPriceApp();
-                        } else {
-                            Toast.makeText(Splash_Activity.this, R.string.no_internet, 0).show();
-                        }
-                    }
-                });
-                return;
-            }
-            new Handler().postDelayed(new Runnable() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.2
-                @Override // java.lang.Runnable
-                public void run() {
-                    Log.e(Splash_Activity.this.TAG, "onCreate: 4");
-                    Splash_Activity.this.GoToMain();
-                }
-            }, 3000L);
+            clearContentAndRequireLogin();
+            Toast.makeText(this, R.string.no_internet, 0).show();
         }
     }
 
-    private void bazaar() {
-        Log.e(this.TAG, "onCreate: 5");
-        this.mainViewModel = (MainViewModel) ViewModelProviders.of(this).get(MainViewModel.class);
-        this.dbHelper = new DBHelper(this);
-        IabHelper iabHelper = new IabHelper(this, "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDEdzDzDCQhC7b02w5jvvGU1xtEcW9F88oS4AD49ta7qodVIdHRZs67CKhhPhuzvGWwcfEWlcVqoblS+jsgvqi7pf+ilTFFa/xGjuD8VSlCk00rcjhFJYhsA4KT1vct/iL0i9pkKwpte1MKwYy9M6XT9iosEThMbA+ovWgSoV4DEi+o5BvjCD9LWTEoFGtkyVx5gwOZiyN+W+RLS7L2pqEXkZ/rP2ZhnFme+rIKwK8CAwEAAQ==");
-        this.mHelper = iabHelper;
-        iabHelper.startSetup(new IabHelper.OnIabSetupFinishedListener() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.3
-            @Override // ir.acupuncture.platform.util.IabHelper.OnIabSetupFinishedListener
-            public void onIabSetupFinished(IabResult iabResult) {
-                Log.e(Splash_Activity.this.TAG, "onCreate: 6");
-                if (iabResult.isSuccess() && Splash_Activity.this.mHelper != null && iabResult.isSuccess()) {
-                    Log.e(Splash_Activity.this.TAG, "onCreate: 7");
+    private void verifyAccessAndLoad() {
+        this.apiInterface.getAccessStatus().enqueue(new Callback<ir.acupuncture.platform.Model.Login.PlanAccess>() {
+            @Override public void onResponse(Call<ir.acupuncture.platform.Model.Login.PlanAccess> call,
+                    Response<ir.acupuncture.platform.Model.Login.PlanAccess> response) {
+                if (!response.isSuccessful() || response.body() == null
+                        || !"success".equals(response.body().getStatus())) {
+                    clearContentAndRequireLogin();
+                    return;
                 }
+                mainViewModel.Clear_Legacy_Purchase_State(Splash_Activity.this);
+                dbHelper.clear_All_Table();
+                SaveDate_Update("");
+                GetAllData();
+                GetPriceApp();
+            }
+            @Override public void onFailure(Call<ir.acupuncture.platform.Model.Login.PlanAccess> call, Throwable error) {
+                clearContentAndRequireLogin();
             }
         });
-        this.mServiceConn = new ServiceConnection() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.4
-            @Override // android.content.ServiceConnection
-            public void onServiceDisconnected(ComponentName componentName) {
-                Splash_Activity.this.mService = null;
-            }
-
-            @Override // android.content.ServiceConnection
-            public void onServiceConnected(ComponentName componentName, IBinder iBinder) {
-                Splash_Activity.this.mService = IInAppBillingService.Stub.asInterface(iBinder);
-                Log.e(Splash_Activity.this.TAG, "onCreate: 8");
-            }
-        };
-        bindService(new Intent("com.android.vending.billing.InAppBillingService.BIND").setPackage("com.android.vending"), this.mServiceConn, 1);
-        this.mHelper.enableDebugLogging(true);
     }
+
+    private void clearContentAndRequireLogin() {
+        dbHelper.clear_All_Table();
+        SaveDate_Update("");
+        mainViewModel.Clear_Legacy_Purchase_State(this);
+        getSharedPreferences("prefs", 0).edit().remove("access_token").remove("phone_number").apply();
+        startActivity(new Intent(this, ir.acupuncture.platform.Activity.UserLogin.SignUp_Activity.class));
+        finish();
+    }
+
+
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
     protected void onDestroy() {
         super.onDestroy();
-        try {
-            if (this.mService != null) {
-                unbindService(this.mServiceConn);
-            }
-            Log.e(this.TAG, "Destroying helper.");
-            IabHelper iabHelper = this.mHelper;
-            if (iabHelper != null) {
-                iabHelper.dispose();
-                this.mHelper = null;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -244,60 +165,7 @@ public class Splash_Activity extends AppCompatActivity {
         });
     }
 
-    private class GetList_Purchase extends AsyncTask<String, Void, Integer> {
-        private GetList_Purchase() {
-        }
 
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public Integer doInBackground(String... strArr) {
-            int size = Splash_Activity.this.list_sku.size();
-            for (int i = 0; i < Splash_Activity.this.list_sku.size(); i++) {
-                byte[] bytes = new byte[0];
-                JSONObject jSONObject = new JSONObject();
-                final String str = Splash_Activity.this.list_sku.get(i);
-                try {
-                    jSONObject.put("sku", str);
-                    jSONObject.put("mobile", "0" + Splash_Activity.this.mainViewModel.Get_Phone_Number());
-                    bytes = jSONObject.toString().getBytes(Key.STRING_CHARSET_NAME);
-                } catch (UnsupportedEncodingException | JSONException e) {
-                    e.printStackTrace();
-                }
-                Base64.encodeToString(bytes, 0);
-                Log.e(Splash_Activity.this.TAG, "onResponse: object  " + jSONObject);
-                Splash_Activity.this.apiInterface.checkZarinpalPay(str, "0" + Splash_Activity.this.mainViewModel.Get_Phone_Number()).enqueue(new Callback<String>() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.GetList_Purchase.1
-                    @Override // retrofit2.Callback
-                    public void onFailure(Call<String> call, Throwable th) {
-                    }
-
-                    @Override // retrofit2.Callback
-                    public void onResponse(Call<String> call, Response<String> response) {
-                        Log.e(Splash_Activity.this.TAG, "onResponse:response  " + response.body());
-                        if (response.body() == null || !response.body().equals("Purchased")) {
-                            return;
-                        }
-                        Splash_Activity.this.dbHelper.setMethodFree_Sku(Splash_Activity.this.mainViewModel, str, "0");
-                        Splash_Activity.this.editor.putBoolean(str + "_paid", true);
-                    }
-                });
-            }
-            return Integer.valueOf(size);
-        }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public void onPostExecute(Integer num) {
-            if (num.intValue() == Splash_Activity.this.list_sku.size()) {
-                new Handler().postDelayed(new Runnable() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.GetList_Purchase.2
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        Splash_Activity.this.startActivity(new Intent(Splash_Activity.this, (Class<?>) MainActivity.class));
-                        Splash_Activity.this.finish();
-                    }
-                }, 6000L);
-            }
-        }
-    }
 
     @Override // androidx.activity.ComponentActivity, android.app.Activity
     public void onBackPressed() {
@@ -376,10 +244,6 @@ public class Splash_Activity extends AppCompatActivity {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onPostExecute(String str) {
-            for (int i = 0; i < Splash_Activity.this.dbHelper.getAllMethod(Splash_Activity.this.mainViewModel).size(); i++) {
-                Splash_Activity.this.list_sku.add(Splash_Activity.this.dbHelper.getAllMethod(Splash_Activity.this.mainViewModel).get(i).getSku());
-            }
-            Splash_Activity.this.list_sku.add("all");
             new Handler().postDelayed(new Runnable() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.LongOperation.3
                 @Override // java.lang.Runnable
                 public void run() {
@@ -392,7 +256,8 @@ public class Splash_Activity extends AppCompatActivity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void GoToMain() {
-        new GetList_Purchase().execute(new String[0]);
+        startActivity(new Intent(this, (Class<?>) MainActivity.class));
+        finish();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -493,23 +358,4 @@ public class Splash_Activity extends AppCompatActivity {
         }
     }
 
-    private void Compare_To_Bazaar(AllData allData) {
-        this.sku_list = new ArrayList<>();
-        this.cat_id_list = new ArrayList<>();
-        for (int i = 0; i < allData.getCategory().size(); i++) {
-            this.sku_list.add(allData.getCategory().get(i).getSku());
-        }
-        for (int i2 = 0; i2 < allData.getCategory().size(); i2++) {
-            this.cat_id_list.add(allData.getCategory().get(i2).getId());
-        }
-        if (!this.mHelper.isSetupDone() || this.mHelper.isAsyncInProgress()) {
-            return;
-        }
-        this.mHelper.queryInventoryAsync(this.mGotInventoryListener);
     }
-
-    boolean verifyDeveloperPayload(Purchase purchase) {
-        purchase.getDeveloperPayload();
-        return true;
-    }
-}

@@ -2,9 +2,10 @@ function saveSettings() {
     $('.alpha').css('display', 'block');
 
     let price = $('#edtPrice').val();
-    let sku = $('#edtSku').val();
+    let durationDays = $('#edtDuration').val();
+    let enabled = $('#chkPlanEnabled').is(':checked') ? 1 : 0;
 
-    let postData = {"price": price, "sku": sku};
+    let postData = {"price": price, "durationDays": durationDays, "enabled": enabled};
     $.ajax(
         {
             url: '../data/changeSetting',

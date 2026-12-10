@@ -1,9 +1,7 @@
 package ir.acupuncture.platform.fragments;
 
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -11,7 +9,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.IBinder;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,22 +22,22 @@ import androidx.core.view.GravityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProviders;
-import com.android.vending.billing.IInAppBillingService;
 import ir.acupuncture.platform.Activity.Splash_Activity;
 import ir.acupuncture.platform.Activity.UserLogin.SignUp_Activity;
 import ir.acupuncture.platform.App;
 import ir.acupuncture.platform.MainActivity;
-import ir.acupuncture.platform.Model.Category;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
+import ir.acupuncture.platform.Interface.APIInterface_Server;
+import ir.acupuncture.platform.Model.Login.response_login;
+import ir.acupuncture.platform.service.APIClient_Server;
 import ir.acupuncture.platform.database.DBHelper;
-import ir.acupuncture.platform.util.IabHelper;
-import ir.acupuncture.platform.util.IabResult;
-import ir.acupuncture.platform.util.Inventory;
 import ir.acupuncture.platform.util.Netconnection;
-import ir.acupuncture.platform.util.Purchase;
 import ir.persiscode.subscribebazaar.R;
 import java.util.ArrayList;
 import java.util.Locale;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /* JADX INFO: loaded from: classes2.dex */
 public class SettingFragment extends Fragment {
@@ -53,8 +50,6 @@ public class SettingFragment extends Fragment {
     TextView all_purchase1;
     RelativeLayout btnEn;
     RelativeLayout btnFa;
-    ArrayList<String> catId_list;
-    ArrayList<Category> categoryArrayList;
     DBHelper dbHelper;
     SharedPreferences.Editor editor;
     Typeface fontEn;
@@ -65,17 +60,12 @@ public class SettingFragment extends Fragment {
     LinearLayout lin_more;
     LinearLayout lin_slct_lang;
     private LinearLayout lin_tlg;
-    private ArrayList<String> list_sku;
     LinearLayout llIntro;
-    IabHelper mHelper;
     private String mParam1;
     private String mParam2;
-    IInAppBillingService mService;
-    private ServiceConnection mServiceConn;
     private MainViewModel mainViewModel;
     SharedPreferences preferences;
     ProgressBar progressBar_GetAll;
-    ArrayList<String> sku_list;
     TextView txtEn;
     TextView txtFa;
     TextView txtIntro;
@@ -91,84 +81,18 @@ public class SettingFragment extends Fragment {
     TextView txt_version;
     private String oldLang = "";
     String TAG = getClass().getSimpleName();
-    IabHelper.QueryInventoryFinishedListener mGotInventoryListener = new IabHelper.QueryInventoryFinishedListener() { // from class: ir.acupuncture.platform.fragments.SettingFragment.9
-        @Override // ir.acupuncture.platform.util.IabHelper.QueryInventoryFinishedListener
-        public void onQueryInventoryFinished(IabResult iabResult, Inventory inventory) {
-            if (SettingFragment.this.mHelper == null) {
-                return;
-            }
-            if (iabResult.isFailure()) {
-                SettingFragment.this.progressBar_GetAll.setVisibility(8);
-                SettingFragment.this.lin_getall.setVisibility(0);
-                Toast.makeText(SettingFragment.this.getActivity(), R.string.get_list_bazaar, 0).show();
-                return;
-            }
-            for (int i = 0; i < SettingFragment.this.sku_list.size(); i++) {
-                Purchase purchase = inventory.getPurchase(SettingFragment.this.sku_list.get(i));
-                if (purchase != null && SettingFragment.this.verifyDeveloperPayload(purchase)) {
-                    SettingFragment.this.mainViewModel.Save_Buyed_item_Sku(SettingFragment.this.getActivity(), SettingFragment.this.catId_list.get(i), "1");
-                    SettingFragment.success_perchase = true;
-                } else {
-                    SettingFragment.fail_perchase = true;
-                }
-            }
-            if (SettingFragment.success_perchase) {
-                Toast.makeText(SettingFragment.this.getActivity(), SettingFragment.this.getActivity().getResources().getString(R.string.recoverd), 0).show();
-            } else {
-                Toast.makeText(SettingFragment.this.getActivity(), SettingFragment.this.getActivity().getResources().getString(R.string.fail_recoverd), 0).show();
-            }
-            SettingFragment.this.progressBar_GetAll.setVisibility(8);
-            SettingFragment.this.lin_getall.setVisibility(0);
-        }
-    };
-    IabHelper.OnConsumeFinishedListener mConsumeFinishedListener = new IabHelper.OnConsumeFinishedListener() { // from class: ir.acupuncture.platform.fragments.SettingFragment.10
-        @Override // ir.acupuncture.platform.util.IabHelper.OnConsumeFinishedListener
-        public void onConsumeFinished(Purchase purchase, IabResult iabResult) {
-            if (SettingFragment.this.mHelper == null) {
-                return;
-            }
-            iabResult.isSuccess();
-        }
-    };
+
+
 
     @Override // androidx.fragment.app.Fragment
     public void onDestroy() {
         super.onDestroy();
-        try {
-            if (this.mService != null) {
-                getActivity().unbindService(this.mServiceConn);
-            }
-            IabHelper iabHelper = this.mHelper;
-            if (iabHelper != null) {
-                iabHelper.dispose();
-                this.mHelper = null;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    @Override // androidx.fragment.app.Fragment
-    public void onDetach() {
-        super.onDetach();
-        try {
-            if (this.mService != null) {
-                getActivity().unbindService(this.mServiceConn);
-            }
-            IabHelper iabHelper = this.mHelper;
-            if (iabHelper != null) {
-                iabHelper.dispose();
-                this.mHelper = null;
-            }
-        } catch (Exception e) {
-            App.getInstance().logEvent("setting ondestroy" + e.getMessage(), new String[0]);
-        }
     }
 
     @Override // androidx.fragment.app.Fragment
     public void onResume() {
         super.onResume();
-        if (!this.mainViewModel.Get_Phone_Number().equals("") || !this.mainViewModel.Get_Phone_Number().isEmpty()) {
+        if (!this.mainViewModel.Get_Phone_Number().isEmpty()) {
             this.all_purchase1.setText(getResources().getString(R.string.login_txt_setting_number) + " " + this.mainViewModel.Get_Phone_Number());
             this.txt_get_all.setText(getResources().getString(R.string.logout_txt));
             this.lin_getall.setBackgroundResource(R.drawable.bg_logout_setting);
@@ -187,16 +111,8 @@ public class SettingFragment extends Fragment {
         this.mainViewModel = (MainViewModel) ViewModelProviders.of(this).get(MainViewModel.class);
         ((MainActivity) getActivity()).getNav().setVisibility(0);
         ((MainActivity) getActivity()).get_Fram().setVisibility(0);
-        this.list_sku = new ArrayList<>();
-        for (int i = 0; i < this.dbHelper.getAllMethod(this.mainViewModel).size(); i++) {
-            this.list_sku.add(this.dbHelper.getAllMethod(this.mainViewModel).get(i).getSku());
-        }
-        this.list_sku.add("all");
         App.getInstance().logEvent("SettingFragment onViewCreated", new String[0]);
         this.dbHelper = new DBHelper(getActivity());
-        if (Netconnection.isOnline(getActivity())) {
-            bazaar();
-        }
         this.txt_get_all = (TextView) view.findViewById(R.id.txt_get_all);
         this.txt_more = (TextView) view.findViewById(R.id.txt_more);
         this.txt_about_click = (TextView) view.findViewById(R.id.txt_about_click);
@@ -222,7 +138,7 @@ public class SettingFragment extends Fragment {
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences("prefs", 0);
         this.preferences = sharedPreferences;
         this.editor = sharedPreferences.edit();
-        if (!this.mainViewModel.Get_Phone_Number().equals("") || !this.mainViewModel.Get_Phone_Number().isEmpty()) {
+        if (!this.mainViewModel.Get_Phone_Number().isEmpty()) {
             this.all_purchase1.setText(getResources().getString(R.string.login_txt_setting_number) + " " + this.mainViewModel.Get_Phone_Number());
             this.txt_get_all.setText(getResources().getString(R.string.logout_txt));
             this.lin_getall.setBackgroundResource(R.drawable.bg_logout_setting);
@@ -237,15 +153,17 @@ public class SettingFragment extends Fragment {
             @Override // android.view.View.OnClickListener
             public void onClick(View view2) {
                 if (!SettingFragment.this.mainViewModel.Get_Phone_Number().equals("") && !SettingFragment.this.mainViewModel.Get_Phone_Number().isEmpty()) {
-                    for (int i2 = 0; i2 < SettingFragment.this.list_sku.size(); i2++) {
-                        SettingFragment.this.dbHelper.setMethodFree_Sku(SettingFragment.this.mainViewModel, (String) SettingFragment.this.list_sku.get(i2), "1");
-                        SettingFragment.this.editor.putBoolean(((String) SettingFragment.this.list_sku.get(i2)) + "_paid", false);
-                    }
-                    SettingFragment.this.mainViewModel.Save_Login_Number(SettingFragment.this.getActivity(), "");
-                    SettingFragment.this.all_purchase1.setText(SettingFragment.this.getResources().getString(R.string.login_txt_setting1));
-                    SettingFragment.this.txt_get_all.setText(SettingFragment.this.getResources().getString(R.string.login_txt));
-                    SettingFragment.this.lin_getall.setBackgroundResource(R.drawable.bg_login_setting);
-                    SettingFragment.this.txt_get_all.setTextColor(Color.parseColor("#ffffff"));
+                    String token = SettingFragment.this.mainViewModel.Get_Access_Token();
+                    if (!token.isEmpty()) APIClient_Server.getAPIService().logout("Bearer " + token).enqueue(new Callback<response_login>() {
+                        @Override public void onResponse(Call<response_login> call, Response<response_login> response) { }
+                        @Override public void onFailure(Call<response_login> call, Throwable error) { }
+                    });
+                    SharedPreferences prefs = SettingFragment.this.getActivity().getSharedPreferences("prefs", 0);
+                    SettingFragment.this.mainViewModel.Clear_Legacy_Purchase_State(SettingFragment.this.getActivity());
+                    prefs.edit().remove("access_token").remove("phone_number").apply();
+                    SettingFragment.this.dbHelper.clear_All_Table();
+                    SettingFragment.this.startActivity(new Intent(SettingFragment.this.getActivity(), (Class<?>) SignUp_Activity.class));
+                    SettingFragment.this.getActivity().finish();
                     return;
                 }
                 SettingFragment.this.startActivity(new Intent(SettingFragment.this.getActivity(), (Class<?>) SignUp_Activity.class));
@@ -376,14 +294,6 @@ public class SettingFragment extends Fragment {
                 SettingFragment.this.getActivity().startActivity(intent);
             }
         });
-        this.categoryArrayList = new ArrayList<>();
-        this.catId_list = new ArrayList<>();
-        this.sku_list = new ArrayList<>();
-        this.categoryArrayList = this.dbHelper.getAllCategory();
-        for (int i2 = 0; i2 < this.categoryArrayList.size(); i2++) {
-            this.catId_list.add(this.categoryArrayList.get(i2).getId());
-            this.sku_list.add(this.mainViewModel.Get_Sku_Catid(this.categoryArrayList.get(i2).getNameEn()));
-        }
     }
 
     public void openFragment(Fragment fragment) {
@@ -395,63 +305,16 @@ public class SettingFragment extends Fragment {
         fragmentTransactionBeginTransaction.commit();
     }
 
-    private void bazaar() {
-        try {
-            this.mainViewModel = (MainViewModel) ViewModelProviders.of(this).get(MainViewModel.class);
-            this.dbHelper = new DBHelper(getActivity());
-            this.mServiceConn = new ServiceConnection() { // from class: ir.acupuncture.platform.fragments.SettingFragment.7
-                @Override // android.content.ServiceConnection
-                public void onServiceDisconnected(ComponentName componentName) {
-                    SettingFragment.this.mService = null;
-                }
 
-                @Override // android.content.ServiceConnection
-                public void onServiceConnected(ComponentName componentName, IBinder iBinder) {
-                    SettingFragment.this.mService = IInAppBillingService.Stub.asInterface(iBinder);
-                }
-            };
-            try {
-                this.intent = new Intent("com.android.vending.billing.InAppBillingService.BIND").setPackage("com.android.vending");
-                getActivity().bindService(this.intent, this.mServiceConn, 1);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            IabHelper iabHelper = new IabHelper(getActivity(), "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDEdzDzDCQhC7b02w5jvvGU1xtEcW9F88oS4AD49ta7qodVIdHRZs67CKhhPhuzvGWwcfEWlcVqoblS+jsgvqi7pf+ilTFFa/xGjuD8VSlCk00rcjhFJYhsA4KT1vct/iL0i9pkKwpte1MKwYy9M6XT9iosEThMbA+ovWgSoV4DEi+o5BvjCD9LWTEoFGtkyVx5gwOZiyN+W+RLS7L2pqEXkZ/rP2ZhnFme+rIKwK8CAwEAAQ==");
-            this.mHelper = iabHelper;
-            iabHelper.startSetup(new IabHelper.OnIabSetupFinishedListener() { // from class: ir.acupuncture.platform.fragments.SettingFragment.8
-                @Override // ir.acupuncture.platform.util.IabHelper.OnIabSetupFinishedListener
-                public void onIabSetupFinished(IabResult iabResult) {
-                    if (iabResult.isSuccess() && SettingFragment.this.mHelper != null) {
-                        iabResult.isSuccess();
-                    }
-                }
-            });
-        } catch (Exception e2) {
-            App.getInstance().logEvent("bazaar setting " + e2.getMessage(), new String[0]);
-            e2.printStackTrace();
-        }
-    }
-
-    @Override // androidx.fragment.app.Fragment
-    public void onStop() {
-        try {
-            getActivity().unbindService(this.mServiceConn);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        super.onStop();
-    }
 
     @Override // androidx.fragment.app.Fragment
     public void onStart() {
         super.onStart();
-        bazaar();
     }
 
     @Override // androidx.fragment.app.Fragment
     public void onAttach(Context context) {
         super.onAttach(context);
-        bazaar();
     }
 
     public static SettingFragment newInstance(String str, String str2) {
@@ -519,8 +382,5 @@ public class SettingFragment extends Fragment {
         setSelectedLanguage();
     }
 
-    boolean verifyDeveloperPayload(Purchase purchase) {
-        purchase.getDeveloperPayload();
-        return true;
-    }
+
 }

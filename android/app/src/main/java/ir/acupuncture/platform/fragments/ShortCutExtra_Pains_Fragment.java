@@ -33,6 +33,7 @@ import ir.acupuncture.platform.Model.DataModel.Shoutcut_Disharmoni.ShortcutExtra
 import ir.acupuncture.platform.Model.DataModel.TangPain;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
 import ir.acupuncture.platform.database.DBHelper;
+import ir.acupuncture.platform.util.PlanUpsell;
 import ir.persiscode.subscribebazaar.R;
 import java.util.ArrayList;
 
@@ -295,6 +296,6 @@ public class ShortCutExtra_Pains_Fragment extends Fragment implements MyOnClickL
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
     public void ShortcutPain_Premium(Activity activity, int i, ShortcutExtraPain shortcutExtraPain) {
-        openFragment(ZPurchaseShortcutFragment.newInstance(shortcutExtraPain.getId(), null, null));
+        PlanUpsell.show(activity);
     }
 }

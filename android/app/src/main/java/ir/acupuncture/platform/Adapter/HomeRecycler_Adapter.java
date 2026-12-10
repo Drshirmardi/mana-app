@@ -1,4 +1,5 @@
 package ir.acupuncture.platform.Adapter;
+import ir.acupuncture.platform.util.ProtectedImage;
 
 import android.app.Activity;
 import android.graphics.Typeface;
@@ -79,12 +80,12 @@ public class HomeRecycler_Adapter extends RecyclerView.Adapter {
         if (this.category_list.get(i).getIcon().isEmpty()) {
             return;
         }
-        Glide.with(this.this_activity).load(this.category_list.get(i).getIcon()).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(56, 56)).into(viewHolder_Premium.premium_img_item);
+        Glide.with(this.this_activity).load(ProtectedImage.source(this.category_list.get(i).getIcon())).apply(ProtectedImage.noCache()).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(56, 56)).into(viewHolder_Premium.premium_img_item);
     }
 
     void Normal_ViewHolder(int i, ViewHolder_Normal viewHolder_Normal) {
         if (!this.category_list.get(i).getIcon().isEmpty()) {
-            Glide.with(this.this_activity).load(this.category_list.get(i).getIcon()).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(56, 56)).into(viewHolder_Normal.normal_img_item);
+            Glide.with(this.this_activity).load(ProtectedImage.source(this.category_list.get(i).getIcon())).apply(ProtectedImage.noCache()).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(56, 56)).into(viewHolder_Normal.normal_img_item);
         }
         Typeface typefaceCreateFromAsset = Typeface.createFromAsset(this.this_activity.getAssets(), "fonts/ProductSansRegular.ttf");
         Typeface typefaceCreateFromAsset2 = Typeface.createFromAsset(this.this_activity.getAssets(), "fonts/IRANSansMobile.ttf");

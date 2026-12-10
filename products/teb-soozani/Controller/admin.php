@@ -20,11 +20,25 @@ class AdminController
 
     public function login()
     {
-        $user = $_POST['user'];
-        $pass = $_POST['pass'];
+        global $config;
+        require_once __DIR__ . '/../system/auth.php';
+        $user = isset($_POST['user']) && is_string($_POST['user']) ? $_POST['user'] : '';
+        $pass = isset($_POST['pass']) && is_string($_POST['pass']) ? $_POST['pass'] : '';
+        $admin = isset($config['admin']) ? $config['admin'] : array();
+        $connection = $this->db->getConnection();
+        $connection->begin_transaction();
+        $allowed = authTakeRateLimit(
+            $connection,
+            'admin-ip:' . (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown'),
+            10,
+            900
+        );
+        $connection->commit();
 
-        if (($user == 'admin' && $pass == '123') ||
-            ($user == 'doctor-shirmardi' && $pass == '09129375298')) {
+        if ($allowed && isset($admin['username'], $admin['password_hash'])
+            && hash_equals($admin['username'], $user)
+            && password_verify($pass, $admin['password_hash'])) {
+            session_regenerate_id(true);
             $_SESSION['isLoggedIn'] = true;
 
             header('location: ../admin-panel/methodForm');

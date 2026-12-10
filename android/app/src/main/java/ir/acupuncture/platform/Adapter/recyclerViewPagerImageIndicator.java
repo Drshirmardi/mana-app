@@ -1,4 +1,5 @@
 package ir.acupuncture.platform.Adapter;
+import ir.acupuncture.platform.util.ProtectedImage;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -55,7 +56,7 @@ public class recyclerViewPagerImageIndicator extends RecyclerView.Adapter {
         NormalViewHolder normalViewHolder = (NormalViewHolder) viewHolder;
         normalViewHolder.imageIndicator.setBackgroundColor(Color.parseColor("#707070"));
         if (!this.pictureList.get(i).isEmpty()) {
-            Glide.with(this.pictureContx).load(this.pictureList.get(i)).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(45, 45)).into(normalViewHolder.imageIndicator);
+            Glide.with(this.pictureContx).load(ProtectedImage.source(this.pictureList.get(i))).apply(ProtectedImage.noCache()).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(45, 45)).into(normalViewHolder.imageIndicator);
         }
         normalViewHolder.imageIndicator.setOnClickListener(new View.OnClickListener() { // from class: ir.acupuncture.platform.Adapter.recyclerViewPagerImageIndicator.1
             @Override // android.view.View.OnClickListener

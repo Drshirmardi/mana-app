@@ -20,9 +20,14 @@ class TangController
 
     public function showAll()
     {
+        require_once __DIR__ . '/../system/auth.php';
         $sql = 'SELECT * FROM `Category` WHERE `isPublish` LIKE 1';
         $response = $this->db->query($sql);
-
+        $phone = authRequireApiToken();
+        $response = authHasActivePlan($phone)
+            ? authUnlockPremiumData($response)
+            : authRedactPremiumData($response);
+        $response = authStripLegacyPurchaseFields($response);
         customEcho($response);
     }
 
@@ -62,31 +67,7 @@ class TangController
 
     public function upload()
     {
-        /* Getting file name */
-        $filename = $_FILES['file']['name'];
-
-        /* Location */
-        $location = "upload/" . $filename;
-        $uploadOk = 1;
-        $imageFileType = pathinfo($location, PATHINFO_EXTENSION);
-
-        /* Valid Extensions */
-        $valid_extensions = array("jpg", "jpeg", "png");
-        /* Check file extension */
-        if (!in_array(strtolower($imageFileType), $valid_extensions)) {
-            $uploadOk = 0;
-        }
-
-        if ($uploadOk == 0) {
-            echo 0;
-        } else {
-            /* Upload file */
-            if (move_uploaded_file($_FILES['file']['tmp_name'], $location)) {
-                echo $location;
-            } else {
-                echo 0;
-            }
-        }
+        echo isset($_FILES['file']) && ($url = mediaStoreUpload($_FILES['file'])) ? $url : 0;
     }
 
     public function insertNewCat()

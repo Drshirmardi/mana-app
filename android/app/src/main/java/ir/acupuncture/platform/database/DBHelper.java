@@ -33,6 +33,10 @@ import java.util.List;
 
 /* JADX INFO: loaded from: classes2.dex */
 public class DBHelper extends SQLiteOpenHelper {
+    private static String legacyPurchaseValue(String value) {
+        return value == null ? "" : value;
+    }
+
     private static final String DATABASE_NAME = "records.db";
     private static final int DATABASE_VERSION = 13;
     private static final String KEY_BKMARK = "bkmark";
@@ -368,8 +372,8 @@ public class DBHelper extends SQLiteOpenHelper {
         contentValues.put(KEY_DIVERJENT_accessPoint, json2);
         contentValues.put("icon", diverjentDetails.getIcon());
         contentValues.put("ispremium", diverjentDetails.getIsPremium());
-        contentValues.put("sku", diverjentDetails.getSku());
-        contentValues.put(FirebaseAnalytics.Param.PRICE, diverjentDetails.getPrice());
+        contentValues.put("sku", legacyPurchaseValue(diverjentDetails.getSku()));
+        contentValues.put(FirebaseAnalytics.Param.PRICE, legacyPurchaseValue(diverjentDetails.getPrice()));
         contentValues.put("ispublish", diverjentDetails.getIsPublish());
         writableDatabase.insert(TABLE_DIVERJENT, null, contentValues);
     }
@@ -394,8 +398,8 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(this.KEY_Disharmony_treatment, json5);
             contentValues.put(this.KEY_Disharmony_icon, list.get(i).getIcon());
             contentValues.put(this.KEY_Disharmony_isPremium, list.get(i).getIsPremium());
-            contentValues.put(this.KEY_Disharmony_price, list.get(i).getPrice());
-            contentValues.put(this.KEY_Disharmony_sku, list.get(i).getSku());
+            contentValues.put(this.KEY_Disharmony_price, legacyPurchaseValue(list.get(i).getPrice()));
+            contentValues.put(this.KEY_Disharmony_sku, legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put(this.KEY_Disharmony_isPublish, list.get(i).getIsPublish());
             writableDatabase.insert(TABLE_DISHARMONY, null, contentValues);
         }
@@ -421,8 +425,8 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(this.KEY_ShortcutExtra_Pain_sId, list.get(i).getSId());
             contentValues.put(this.KEY_ShortcutExtra_Pain_icon, list.get(i).getIcon());
             contentValues.put(this.KEY_ShortcutExtra_Pain_isPremium, list.get(i).getIsPremium());
-            contentValues.put(this.KEY_ShortcutExtra_Pain_price, list.get(i).getPrice());
-            contentValues.put(this.KEY_ShortcutExtra_Pain_sku, list.get(i).getSku());
+            contentValues.put(this.KEY_ShortcutExtra_Pain_price, legacyPurchaseValue(list.get(i).getPrice()));
+            contentValues.put(this.KEY_ShortcutExtra_Pain_sku, legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put(this.KEY_ShortcutExtra_Pain_isPublish, list.get(i).getIsPublish());
             contentValues.put(this.KEY_ShortcutExtra_Pain_detail, json);
             writableDatabase.insert(TABLE_ShortcutExtraPain, null, contentValues);
@@ -446,8 +450,8 @@ public class DBHelper extends SQLiteOpenHelper {
         contentValues.put(this.KEY_ShortcutExtra_attachmentPoint, json);
         contentValues.put(this.KEY_ShortcutExtra_icon, shortcutDetails.getIcon());
         contentValues.put(this.KEY_ShortcutExtra_isPremium, shortcutDetails.getIsPremium());
-        contentValues.put(this.KEY_ShortcutExtra_price, shortcutDetails.getPrice());
-        contentValues.put(this.KEY_ShortcutExtra_sku, shortcutDetails.getSku());
+        contentValues.put(this.KEY_ShortcutExtra_price, legacyPurchaseValue(shortcutDetails.getPrice()));
+        contentValues.put(this.KEY_ShortcutExtra_sku, legacyPurchaseValue(shortcutDetails.getSku()));
         contentValues.put(this.KEY_ShortcutExtra_isPublish, shortcutDetails.getIsPublish());
         writableDatabase.insert(TABLE_ShortcutExtra, null, contentValues);
     }
@@ -490,22 +494,22 @@ public class DBHelper extends SQLiteOpenHelper {
         ContentValues contentValues = new ContentValues();
         for (int i = 0; i < list.size(); i++) {
             contentValues.put("id", list.get(i).getId());
-            contentValues.put(KEY_METHOD_NAMEFA, list.get(i).getNameFa());
-            contentValues.put(KEY_METHOD_NAMEEN, list.get(i).getNameEn());
-            contentValues.put(KEY_METHOD_DATE, list.get(i).getDate());
-            contentValues.put(KEY_METHOD_guideFa, list.get(i).getGuideFa());
-            contentValues.put(KEY_METHOD_guideEn, list.get(i).getGuideEn());
-            contentValues.put("icon", list.get(i).getIcon());
+            contentValues.put(KEY_METHOD_NAMEFA, legacyPurchaseValue(list.get(i).getNameFa()));
+            contentValues.put(KEY_METHOD_NAMEEN, legacyPurchaseValue(list.get(i).getNameEn()));
+            contentValues.put(KEY_METHOD_DATE, legacyPurchaseValue(list.get(i).getDate()));
+            contentValues.put(KEY_METHOD_guideFa, legacyPurchaseValue(list.get(i).getGuideFa()));
+            contentValues.put(KEY_METHOD_guideEn, legacyPurchaseValue(list.get(i).getGuideEn()));
+            contentValues.put("icon", legacyPurchaseValue(list.get(i).getIcon()));
             if (this._context.getSharedPreferences("prefs", 0).getBoolean(list.get(i).getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
                 contentValues.put("ispremium", "0");
             } else {
-                contentValues.put("ispremium", list.get(i).getIsPremium());
+                contentValues.put("ispremium", list.get(i).getIsPremium() == null ? "1" : list.get(i).getIsPremium());
             }
-            contentValues.put(FirebaseAnalytics.Param.PRICE, list.get(i).getPrice());
-            contentValues.put("sku", list.get(i).getSku());
-            contentValues.put("ispublish", list.get(i).getIsPublish());
-            contentValues.put(KEY_METHOD_MORE_DETAILS_FA, list.get(i).getMoreDetailsFa());
-            contentValues.put(KEY_METHOD_MORE_DETAILS_EN, list.get(i).getMoreDetailsEn());
+            contentValues.put(FirebaseAnalytics.Param.PRICE, legacyPurchaseValue(list.get(i).getPrice()));
+            contentValues.put("sku", legacyPurchaseValue(list.get(i).getSku()));
+            contentValues.put("ispublish", list.get(i).getIsPublish() == null ? "1" : list.get(i).getIsPublish());
+            contentValues.put(KEY_METHOD_MORE_DETAILS_FA, legacyPurchaseValue(list.get(i).getMoreDetailsFa()));
+            contentValues.put(KEY_METHOD_MORE_DETAILS_EN, legacyPurchaseValue(list.get(i).getMoreDetailsEn()));
             writableDatabase.insert("method", null, contentValues);
         }
     }
@@ -550,8 +554,8 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(KEY_PSYCHOTYPE_OBJECTEN, json4);
             contentValues.put("icon", list.get(i).getIcon());
             contentValues.put("ispremium", list.get(i).getIsPremium());
-            contentValues.put(FirebaseAnalytics.Param.PRICE, list.get(i).getPrice());
-            contentValues.put("sku", list.get(i).getSku());
+            contentValues.put(FirebaseAnalytics.Param.PRICE, legacyPurchaseValue(list.get(i).getPrice()));
+            contentValues.put("sku", legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put("ispublish", list.get(i).getIsPublish());
             writableDatabase.insert(TABLE_PSYCHOTYPE, null, contentValues);
         }
@@ -1567,8 +1571,8 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(KEY_DIVERJENTPAINS_DIVERJENTID, list.get(i).getDiverjentId());
             contentValues.put(KEY_DIVERJENTPAINS_ICON, list.get(i).getIcon());
             contentValues.put("ispremium", list.get(i).getIsPremium());
-            contentValues.put(FirebaseAnalytics.Param.PRICE, list.get(i).getPrice());
-            contentValues.put("sku", list.get(i).getSku());
+            contentValues.put(FirebaseAnalytics.Param.PRICE, legacyPurchaseValue(list.get(i).getPrice()));
+            contentValues.put("sku", legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put("ispub", list.get(i).getIsPublish());
             contentValues.put(KEY_DIVERJENTPAINS_detail, json);
             writableDatabase.insert(TABLE_DIVERJENTPAINS, null, contentValues);
@@ -1612,8 +1616,8 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(this.KEY_CAT_NAME_EN, list.get(i).getNameEn());
             contentValues.put(this.KEY_CAT_ICON, list.get(i).getIcon());
             contentValues.put(this.KEY_CAT_IFPREMIUM, list.get(i).getIsPremium());
-            contentValues.put(this.KEY_CAT_SKU, list.get(i).getSku());
-            contentValues.put(this.KEY_CAT_PRICE, list.get(i).getPrice());
+            contentValues.put(this.KEY_CAT_SKU, legacyPurchaseValue(list.get(i).getSku()));
+            contentValues.put(this.KEY_CAT_PRICE, legacyPurchaseValue(list.get(i).getPrice()));
             contentValues.put(this.KEY_CAT_PUBLISHED, list.get(i).getIsPublish());
             writableDatabase.insert(TABLE_CATEGORY, null, contentValues);
         }

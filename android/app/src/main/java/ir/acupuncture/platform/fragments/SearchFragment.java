@@ -40,6 +40,7 @@ import ir.acupuncture.platform.Model.DataModel.TangPain;
 import ir.acupuncture.platform.Model.DataModel.Treatment;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
 import ir.acupuncture.platform.database.DBHelper;
+import ir.acupuncture.platform.util.PlanUpsell;
 import ir.persiscode.subscribebazaar.R;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -950,7 +951,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
     public void DiverlentPains_Premium(Activity activity, int i, DiverjentPain diverjentPain) {
-        openFragment(Purchase_DiverPain_Fragment.newInstance(diverjentPain));
+        PlanUpsell.show(activity);
     }
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
@@ -964,7 +965,7 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
     public void PsyChoTypePain_Premium(Activity activity, int i, PsychoPain psychoPain) {
-        openFragment(Purchase_PsychoPain_Fragment.newInstance(psychoPain.getPId(), ""));
+        PlanUpsell.show(activity);
     }
 
     public void openFragment(Fragment fragment) {
@@ -978,12 +979,12 @@ public class SearchFragment extends Fragment implements MyOnClickListener {
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
     public void Disharmony_Premium(Activity activity, int i, DisharmonyPain disharmonyPain) {
-        openFragment(Purchase_Disharmony_Fragment.newInstance(disharmonyPain));
+        PlanUpsell.show(activity);
     }
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
     public void ShortcutPain_Premium(Activity activity, int i, ShortcutExtraPain shortcutExtraPain) {
-        openFragment(Purchase_ShortCutPain_Fragment.newInstance(shortcutExtraPain));
+        PlanUpsell.show(activity);
     }
 
     private void ShortCutPain_Search_en(CharSequence charSequence) {

@@ -1,4 +1,5 @@
 package ir.acupuncture.platform.Adapter;
+import ir.acupuncture.platform.util.ProtectedImage;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -42,7 +43,7 @@ public class SectionListData_PsychoAdapter extends RecyclerView.Adapter<SectionL
         if (this.items_url.get(i).isEmpty()) {
             return;
         }
-        Glide.with(this.mContext).load(this.items_url.get(i)).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(100, 100)).into(singleItemRowHolder.itemImage);
+        Glide.with(this.mContext).load(ProtectedImage.source(this.items_url.get(i))).apply(ProtectedImage.noCache()).placeholder(R.drawable.ic_skeleton).apply((BaseRequestOptions<?>) new RequestOptions().override(100, 100)).into(singleItemRowHolder.itemImage);
     }
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter

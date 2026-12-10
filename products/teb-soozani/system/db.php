@@ -22,14 +22,16 @@ class Db
             $user = $config['db']['user'];
             $pass = $config['db']['pass'];
             $db = $config['db']['db'];
+            $port = isset($config['db']['port']) ? (int) $config['db']['port'] : 3306;
         } else {
             $servername = $option['name'];
             $user = $option['user'];
             $pass = $option['pass'];
             $db = $option['db'];
+            $port = isset($option['port']) ? (int) $option['port'] : 3306;
         }
 
-        $this->connection = mysqli_connect($servername, $user, $pass, $db);
+        $this->connection = mysqli_connect($servername, $user, $pass, $db, $port);
         if ($this->connection->connect_error) {
             echo "connection failed : " . $this->connection->connect_error;
             exit();

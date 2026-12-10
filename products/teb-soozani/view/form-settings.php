@@ -11,13 +11,15 @@ if (!isset($_SESSION['isLoggedIn'])) {
 }
 
 $price = '';
-$sku = '';
+$durationDays = 365;
+$enabled = 1;
 $db = Db::getInstance();
 $setting = $db->first('SELECT * FROM `BillingConf`', array());
 
-if (is_array($setting) && isset($setting['price']) && isset($setting['sku'])) {
+if (is_array($setting) && isset($setting['price'])) {
     $price = $setting['price'];
-    $sku = $setting['sku'];
+    $durationDays = isset($setting['durationDays']) ? $setting['durationDays'] : 365;
+    $enabled = isset($setting['enabled']) ? (int) $setting['enabled'] : 1;
 }
 ?>
 <html>
@@ -48,10 +50,13 @@ if (is_array($setting) && isset($setting['price']) && isset($setting['sku'])) {
       <input type="text" class="edt-header" id="edtPrice" value="<?= $price ?>"/>
     </div>
 
-    <div class="container-edt-header-ltr">
-      <label class="input-label">sku:</label>&nbsp;
-      <input type="text" class="edt-header" id="edtSku" value="<?= $sku ?>"/>
+    <div class="container-edt-header-rtl">
+      <label class="input-label">مدت اعتبار (روز):</label>&nbsp;
+      <input type="number" min="1" max="3650" class="edt-header" id="edtDuration" value="<?= (int) $durationDays ?>"/>
     </div>
+
+    <label><input type="checkbox" id="chkPlanEnabled" <?= $enabled ? 'checked' : '' ?>> پلن فعال باشد</label>
+    <p>خرید تا انتخاب و اتصال درگاه پرداخت غیرفعال است.</p>
 
     <p id="lbl-desc">این تغییرات مستقیما اعمال خواهد شد و پس از اولین اجرای اپ توسط کاربر و اتصال به نت بروز خواهد
       شد</p>

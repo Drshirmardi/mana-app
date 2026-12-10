@@ -34,6 +34,7 @@ import ir.acupuncture.platform.Model.DataModel.Shoutcut_Disharmoni.ShortcutExtra
 import ir.acupuncture.platform.Model.DataModel.TangPain;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
 import ir.acupuncture.platform.database.DBHelper;
+import ir.acupuncture.platform.util.PlanUpsell;
 import ir.persiscode.subscribebazaar.R;
 import java.util.ArrayList;
 
@@ -296,6 +297,6 @@ public class DiverjentPains_Fragment extends Fragment implements MyOnClickListen
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
     public void DiverlentPains_Premium(Activity activity, int i, DiverjentPain diverjentPain) {
-        openFragment(ZPurchaseDiverPainFragment.newInstance(diverjentPain.getId(), null, null));
+        PlanUpsell.show(activity);
     }
 }

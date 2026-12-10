@@ -52,7 +52,7 @@ public class IntroActivity extends AppCompatActivity implements View.OnClickList
             if (!this.preferences.getBoolean("languageSelected", false)) {
                 loadLanguages();
             } else {
-                if (this.mainViewModel.Get_Phone_Number().equals("") || this.mainViewModel.Get_Phone_Number().isEmpty()) {
+                if (this.mainViewModel.Get_Access_Token().isEmpty()) {
                     startActivity(new Intent(this, (Class<?>) SkipLogin_Activity.class));
                 } else {
                     finish();
@@ -67,7 +67,7 @@ public class IntroActivity extends AppCompatActivity implements View.OnClickList
             if (!this.preferences.getBoolean("languageSelected", false)) {
                 loadLanguages();
             } else {
-                if (this.mainViewModel.Get_Phone_Number().equals("") || this.mainViewModel.Get_Phone_Number().isEmpty()) {
+                if (this.mainViewModel.Get_Access_Token().isEmpty()) {
                     startActivity(new Intent(this, (Class<?>) SkipLogin_Activity.class));
                 } else {
                     finish();
@@ -165,7 +165,7 @@ public class IntroActivity extends AppCompatActivity implements View.OnClickList
         switch (view.getId()) {
             case R.id.btnLetsGo /* 2131296356 */:
                 this.mainViewModel.Save_FisrtRun(this, "0");
-                if (this.mainViewModel.Get_Phone_Number().equals("") || this.mainViewModel.Get_Phone_Number().isEmpty()) {
+                if (this.mainViewModel.Get_Access_Token().isEmpty()) {
                     startActivity(new Intent(this, (Class<?>) SkipLogin_Activity.class));
                 } else {
                     finish();

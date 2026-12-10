@@ -15,6 +15,14 @@ public class response_login {
     @Expose
     private String status;
 
+    @SerializedName("access_token")
+    @Expose
+    private String accessToken;
+
+    @SerializedName("expires_in")
+    @Expose
+    private long expiresIn;
+
     public String getStatus() {
         return this.status;
     }
@@ -30,4 +38,7 @@ public class response_login {
     public void setMessage(String str) {
         this.message = str;
     }
+
+    public String getAccessToken() { return this.accessToken; }
+    public long getExpiresIn() { return this.expiresIn; }
 }

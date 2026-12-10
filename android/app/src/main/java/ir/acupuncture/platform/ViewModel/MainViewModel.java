@@ -12,7 +12,6 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
@@ -21,23 +20,18 @@ import android.widget.Button;
 import android.widget.TextView;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import com.bumptech.glide.load.Key;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import ir.acupuncture.platform.Activity.Splash_Activity;
 import ir.acupuncture.platform.Listener.localeListener;
 import ir.acupuncture.platform.Model.AllPrice;
-import ir.acupuncture.platform.Model.BuyModel;
 import ir.acupuncture.platform.Model.Category;
 import ir.acupuncture.platform.Model.DataModel.ResponseModel;
 import ir.acupuncture.platform.Model.DataModel.TangPain;
 import ir.acupuncture.platform.Repository.Repository;
 import ir.acupuncture.platform.database.DBHelper;
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Locale;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 /* JADX INFO: loaded from: classes2.dex */
 public class MainViewModel extends AndroidViewModel implements localeListener {
@@ -152,26 +146,7 @@ public class MainViewModel extends AndroidViewModel implements localeListener {
         return this.repository.Get_PriceApp_Repository(activity);
     }
 
-    public String SetData_Json_Catid(Activity activity, String str, String str2) {
-        JSONObject jSONObject = new JSONObject();
-        try {
-            jSONObject.put("packageName", activity.getPackageName());
-            jSONObject.put("productId", str);
-            jSONObject.put("tokenId", str2);
-            byte[] bytes = new byte[0];
-            try {
-                bytes = jSONObject.toString().getBytes(Key.STRING_CHARSET_NAME);
-            } catch (UnsupportedEncodingException e) {
-                FirebaseCrashlytics.getInstance().recordException(e);
-                e.printStackTrace();
-            }
-            return Base64.encodeToString(bytes, 0);
-        } catch (JSONException e2) {
-            FirebaseCrashlytics.getInstance().recordException(e2);
-            e2.printStackTrace();
-            return "";
-        }
-    }
+
 
     public void Iransans_Regular(Activity activity, View view) {
         if ((view instanceof TextView) || (view instanceof Button)) {
@@ -265,9 +240,7 @@ public class MainViewModel extends AndroidViewModel implements localeListener {
         }
     }
 
-    public LiveData<BuyModel> Send_Buy_Api(Activity activity, String str, String str2) {
-        return this.repository.Send_Buy_Api_Repository(activity, SetData_Json_Catid(activity, str, str2));
-    }
+
 
     public void Save_Price_App(Splash_Activity splash_Activity, String str) {
         SharedPreferences sharedPreferences = splash_Activity.getSharedPreferences("prefs", 0);
@@ -288,13 +261,29 @@ public class MainViewModel extends AndroidViewModel implements localeListener {
     }
 
     public void Save_Login_Number(Activity activity, String str) {
-        Log.e("TAG", "Save_Login_Number: " + str);
         SharedPreferences sharedPreferences = activity.getSharedPreferences("prefs", 0);
         this.preferences = sharedPreferences;
         SharedPreferences.Editor editorEdit = sharedPreferences.edit();
         this.editor = editorEdit;
         editorEdit.putString("phone_number", str);
         this.editor.apply();
+    }
+
+    public void Save_Access_Token(Activity activity, String token) {
+        activity.getSharedPreferences("prefs", 0).edit().putString("access_token", token).apply();
+    }
+
+    public String Get_Access_Token() {
+        return this.preferences.getString("access_token", "");
+    }
+
+    public void Clear_Legacy_Purchase_State(Activity activity) {
+        SharedPreferences prefs = activity.getSharedPreferences("prefs", 0);
+        SharedPreferences.Editor edit = prefs.edit();
+        for (String key : prefs.getAll().keySet()) {
+            if (key.endsWith("_paid") || key.matches("-?[0-9]+")) edit.remove(key);
+        }
+        edit.apply();
     }
 
     public String Get_Price_App() {

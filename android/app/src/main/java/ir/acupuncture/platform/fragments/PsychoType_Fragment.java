@@ -34,6 +34,7 @@ import ir.acupuncture.platform.Model.DataModel.Shoutcut_Disharmoni.ShortcutExtra
 import ir.acupuncture.platform.Model.DataModel.TangPain;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
 import ir.acupuncture.platform.database.DBHelper;
+import ir.acupuncture.platform.util.PlanUpsell;
 import ir.persiscode.subscribebazaar.R;
 import java.util.ArrayList;
 
@@ -413,6 +414,6 @@ public class PsychoType_Fragment extends Fragment implements MyOnClickListener {
 
     @Override // ir.acupuncture.platform.Listener.MyOnClickListener
     public void PsyChoType_Premium(Activity activity, int i, PsychotypeCat psychotypeCat, String str) {
-        openFragment(Purchase_PsychoPain_Fragment.newInstance("", psychotypeCat.getId()));
+        PlanUpsell.show(activity);
     }
 }

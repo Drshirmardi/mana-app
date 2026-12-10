@@ -10,7 +10,6 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ir.acupuncture.platform.Interface.APIInterface_Server;
 import ir.acupuncture.platform.Model.AllPrice;
-import ir.acupuncture.platform.Model.BuyModel;
 import ir.acupuncture.platform.Model.Category;
 import ir.acupuncture.platform.Model.DataModel.ResponseModel;
 import ir.acupuncture.platform.Model.DataModel.TangPain;
@@ -24,7 +23,6 @@ public class Repository {
     private ArrayList<TangPain> All_Pain_list;
     private List<ResponseModel> All_method;
     private final Application application;
-    private MutableLiveData<BuyModel> mutableLiveData_BuyModel = new MutableLiveData<>();
     private MutableLiveData<AllPrice> mutableLiveData_AllPrice = new MutableLiveData<>();
     private MutableLiveData<ResponseModel> mutableLiveData_AllData = new MutableLiveData<>();
     private MutableLiveData<ArrayList<TangPain>> mutableLiveData_Pain_IN_Category_list = new MutableLiveData<>();
@@ -127,25 +125,5 @@ public class Repository {
         return this.mutableLiveData_AllPrice;
     }
 
-    public LiveData<BuyModel> Send_Buy_Api_Repository(Activity activity, String str) {
-        this.apiService.Buy_Request(str).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).unsubscribeOn(Schedulers.io()).subscribe(new Observer<BuyModel>() { // from class: ir.acupuncture.platform.Repository.Repository.5
-            @Override // io.reactivex.Observer
-            public void onComplete() {
-            }
 
-            @Override // io.reactivex.Observer
-            public void onError(Throwable th) {
-            }
-
-            @Override // io.reactivex.Observer
-            public void onSubscribe(Disposable disposable) {
-            }
-
-            @Override // io.reactivex.Observer
-            public void onNext(BuyModel buyModel) {
-                Repository.this.mutableLiveData_BuyModel.setValue(buyModel);
-            }
-        });
-        return this.mutableLiveData_BuyModel;
-    }
 }

@@ -94,14 +94,15 @@ public class SignUp_Activity extends AppCompatActivity {
         this.apiInterface.getCode(str.trim()).enqueue(new Callback<response_login>() { // from class: ir.acupuncture.platform.Activity.UserLogin.SignUp_Activity.3
             @Override // retrofit2.Callback
             public void onResponse(Call<response_login> call, Response<response_login> response) {
-                Log.e("TAG", "onResponse: " + response.body());
                 SignUp_Activity.this.loading.setVisibility(8);
-                if (response.body().getStatus() != null) {
-                    if (response.body().getStatus().equals("success")) {
+                if (response.isSuccessful() && response.body() != null) {
+                    if ("success".equals(response.body().getStatus())) {
                         SignUp_Activity.this.startActivity(new Intent(SignUp_Activity.this, (Class<?>) Validation_Activity.class).putExtra("phone", str));
                     } else {
-                        Toast.makeText(SignUp_Activity.this, response.body().getMessage() + "", 0).show();
+                        Toast.makeText(SignUp_Activity.this, response.body().getMessage() == null ? getString(R.string.problem_internet) : response.body().getMessage(), 0).show();
                     }
+                } else {
+                    Toast.makeText(SignUp_Activity.this, R.string.problem_internet, 0).show();
                 }
             }
 

@@ -1,4 +1,5 @@
 package ir.acupuncture.platform.fragments;
+import ir.acupuncture.platform.util.ProtectedImage;
 
 import android.app.Activity;
 import android.content.Context;
@@ -287,7 +288,7 @@ public class pictureBrowserFragment extends Fragment implements MyOnClickListene
             ViewCompat.setTransitionName(pictureBrowserFragment.this.image, String.valueOf(i) + "picture");
             String str = (String) pictureBrowserFragment.this.allImages.get(i);
             if (!str.isEmpty()) {
-                Glide.with(pictureBrowserFragment.this.getActivity()).load(str).placeholder(R.drawable.ic_skeleton).into(pictureBrowserFragment.this.image);
+                Glide.with(pictureBrowserFragment.this.getActivity()).load(ProtectedImage.source(str)).apply(ProtectedImage.noCache()).placeholder(R.drawable.ic_skeleton).into(pictureBrowserFragment.this.image);
             }
             pictureBrowserFragment.this.image.setOnClickListener(new View.OnClickListener() { // from class: ir.acupuncture.platform.fragments.pictureBrowserFragment.ImagesPagerAdapter.1
                 @Override // android.view.View.OnClickListener

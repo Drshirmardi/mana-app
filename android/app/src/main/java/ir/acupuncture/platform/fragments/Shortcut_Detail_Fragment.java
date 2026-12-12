@@ -89,7 +89,6 @@ public class Shortcut_Detail_Fragment extends Fragment implements MyOnClickListe
 
         @Override // android.content.BroadcastReceiver
         public void onReceive(Context context, Intent intent) {
-            intent.getExtras().getBoolean("list");
             Bundle extras = intent.getExtras();
             if (extras != null) {
                 this.urlsArrayList = new ArrayList<>();

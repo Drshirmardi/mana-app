@@ -5,6 +5,9 @@ import com.google.gson.annotations.SerializedName;
 /* JADX INFO: loaded from: classes2.dex */
 public class ForceUpdate {
 
+    @SerializedName("mode")
+    private String mMode;
+
     @SerializedName("forceEnable")
     private Boolean mForceEnable;
 
@@ -22,6 +25,14 @@ public class ForceUpdate {
 
     @SerializedName("skipEnable")
     private Boolean mSkipEnable;
+
+    public String getMode() {
+        return this.mMode;
+    }
+
+    public void setMode(String mode) {
+        this.mMode = mode;
+    }
 
     public Boolean getForceEnable() {
         return this.mForceEnable;

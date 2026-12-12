@@ -8,6 +8,9 @@ import ir.acupuncture.platform.Model.DataModel.TangPain;
 import ir.acupuncture.platform.Model.Force.ForceUpdate;
 import ir.acupuncture.platform.Model.Login.response_login;
 import ir.acupuncture.platform.Model.Login.PlanAccess;
+import ir.acupuncture.platform.Model.Login.PaymentCheckoutResponse;
+import ir.acupuncture.platform.Model.Login.PaymentStatusRequest;
+import ir.acupuncture.platform.Model.Login.PaymentStatusResponse;
 import java.util.List;
 import retrofit2.Call;
 import retrofit2.http.Field;
@@ -20,6 +23,12 @@ import retrofit2.http.Header;
 public interface APIInterface_Server {
     @GET("billing/access")
     Call<PlanAccess> getAccessStatus();
+
+    @POST("billing/checkout")
+    Call<PaymentCheckoutResponse> createCheckout(@Header("Idempotency-Key") String idempotencyKey);
+
+    @POST("billing/payment-status")
+    Call<PaymentStatusResponse> getPaymentStatus(@retrofit2.http.Body PaymentStatusRequest request);
 
     @POST("auth/logout")
     Call<response_login> logout(@Header("Authorization") String authorization);

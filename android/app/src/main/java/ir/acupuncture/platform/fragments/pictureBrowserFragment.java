@@ -41,6 +41,10 @@ import java.util.ArrayList;
 
 /* JADX INFO: loaded from: classes2.dex */
 public class pictureBrowserFragment extends Fragment implements MyOnClickListener {
+    private static final String ARG_IMAGES = "gallery_images";
+    private static final String ARG_POSITION = "gallery_position";
+    private static final String ARG_TOOLBAR_TITLE = "gallery_toolbar_title";
+    private static final String ARG_IMAGE_TITLE = "gallery_image_title";
     static final int DRAG = 1;
     private static final float MAX_ZOOM = 1.0f;
     private static final float MIN_ZOOM = 1.0f;
@@ -167,7 +171,35 @@ public class pictureBrowserFragment extends Fragment implements MyOnClickListene
     }
 
     public static pictureBrowserFragment newInstance(ArrayList<String> arrayList, Context context, String str, String str2) {
-        return new pictureBrowserFragment(arrayList, context, str, str2);
+        return newInstance(arrayList, context, str, str2, 0);
+    }
+
+    public static pictureBrowserFragment newInstance(ArrayList<String> arrayList, Context context, String str,
+            String str2, int initialPosition) {
+        pictureBrowserFragment fragment = new pictureBrowserFragment();
+        Bundle args = new Bundle();
+        args.putStringArrayList(ARG_IMAGES, arrayList == null ? new ArrayList<String>() : arrayList);
+        args.putString(ARG_TOOLBAR_TITLE, str == null ? "" : str);
+        args.putString(ARG_IMAGE_TITLE, str2 == null ? "" : str2);
+        args.putInt(ARG_POSITION, Math.max(0, initialPosition));
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Bundle args = getArguments();
+        if (args != null) {
+            this.allImages = args.getStringArrayList(ARG_IMAGES);
+            this.title_tlbar = args.getString(ARG_TOOLBAR_TITLE, "");
+            this.title_click = args.getString(ARG_IMAGE_TITLE, "");
+            this.position = args.getInt(ARG_POSITION, 0);
+        }
+        if (this.allImages == null) this.allImages = new ArrayList<>();
+        this.position = Math.max(0, Math.min(this.position, Math.max(0, this.allImages.size() - 1)));
+        if (this.title_tlbar == null) this.title_tlbar = "";
+        if (this.title_click == null) this.title_click = "";
     }
 
     @Override // androidx.fragment.app.Fragment

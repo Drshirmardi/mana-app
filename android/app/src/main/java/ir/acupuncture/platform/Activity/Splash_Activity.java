@@ -16,6 +16,9 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
 import com.bumptech.glide.load.Key;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import ir.acupuncture.platform.Interface.APIInterface_Server;
 import ir.acupuncture.platform.MainActivity;
 import ir.acupuncture.platform.Model.AllData;
@@ -28,6 +31,7 @@ import ir.acupuncture.platform.Model.DataModel.Shoutcut_Disharmoni.DisharmonyPai
 import ir.acupuncture.platform.Model.DataModel.Shoutcut_Disharmoni.ShortcutExtraPain;
 import ir.acupuncture.platform.Model.DataModel.TangCat;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
+import ir.acupuncture.platform.util.SubscriptionAccess;
 import ir.acupuncture.platform.database.DBHelper;
 import ir.acupuncture.platform.service.APIClient_Server;
 import ir.acupuncture.platform.util.Netconnection;
@@ -55,6 +59,7 @@ public class Splash_Activity extends AppCompatActivity {
     private MainViewModel mainViewModel;
     SharedPreferences pref;
     private ArrayList<PsychoPain> psycho_pains;
+    private Disposable dataDisposable;
     Button try_again;
     TextView txt_splash;
     TextView txt_update;
@@ -91,8 +96,7 @@ public class Splash_Activity extends AppCompatActivity {
         } else if (Netconnection.isOnline(this)) {
             verifyAccessAndLoad();
         } else {
-            clearContentAndRequireLogin();
-            Toast.makeText(this, R.string.no_internet, 0).show();
+            continueWithCachedContent();
         }
     }
 
@@ -100,24 +104,44 @@ public class Splash_Activity extends AppCompatActivity {
         this.apiInterface.getAccessStatus().enqueue(new Callback<ir.acupuncture.platform.Model.Login.PlanAccess>() {
             @Override public void onResponse(Call<ir.acupuncture.platform.Model.Login.PlanAccess> call,
                     Response<ir.acupuncture.platform.Model.Login.PlanAccess> response) {
-                if (!response.isSuccessful() || response.body() == null
-                        || !"success".equals(response.body().getStatus())) {
-                    clearContentAndRequireLogin();
+                if (!response.isSuccessful()) {
+                    if (response.code() == 401 || response.code() == 403) {
+                        clearContentAndRequireLogin();
+                    } else {
+                        continueWithCachedContent();
+                    }
+                    return;
+                }
+                if (response.body() == null || !"success".equals(response.body().getStatus())) {
+                    continueWithCachedContent();
                     return;
                 }
                 mainViewModel.Clear_Legacy_Purchase_State(Splash_Activity.this);
-                dbHelper.clear_All_Table();
-                SaveDate_Update("");
-                GetAllData();
+                if (response.body().isActive()) {
+                    SubscriptionAccess.save(Splash_Activity.this, response.body().getStartsAt(),
+                            response.body().getExpiresAt(), response.body().getServerNow());
+                    GetAllData();
+                } else {
+                    SubscriptionAccess.clear(Splash_Activity.this);
+                    dbHelper.clear_All_Table();
+                    SaveDate_Update("");
+                    GoToMain();
+                }
                 GetPriceApp();
             }
             @Override public void onFailure(Call<ir.acupuncture.platform.Model.Login.PlanAccess> call, Throwable error) {
-                clearContentAndRequireLogin();
+                continueWithCachedContent();
             }
         });
     }
 
+    private void continueWithCachedContent() {
+        Toast.makeText(this, R.string.no_internet, Toast.LENGTH_SHORT).show();
+        GoToMain();
+    }
+
     private void clearContentAndRequireLogin() {
+        SubscriptionAccess.clear(this);
         dbHelper.clear_All_Table();
         SaveDate_Update("");
         mainViewModel.Clear_Legacy_Purchase_State(this);
@@ -130,6 +154,7 @@ public class Splash_Activity extends AppCompatActivity {
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
     protected void onDestroy() {
+        if (dataDisposable != null && !dataDisposable.isDisposed()) dataDisposable.dispose();
         super.onDestroy();
     }
 
@@ -157,12 +182,12 @@ public class Splash_Activity extends AppCompatActivity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void GetAllData() {
-        this.mainViewModel.GetAll_Data_viewmodel(this).observe(this, new Observer<ResponseModel>() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.6
-            @Override // androidx.lifecycle.Observer
-            public void onChanged(ResponseModel responseModel) {
-                new LongOperation().execute(responseModel);
-            }
-        });
+        if (dataDisposable != null && !dataDisposable.isDisposed()) dataDisposable.dispose();
+        dataDisposable = this.apiInterface.GetAllData()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(responseModel -> new LongOperation().execute(responseModel),
+                        error -> continueWithCachedContent());
     }
 
 
@@ -184,8 +209,13 @@ public class Splash_Activity extends AppCompatActivity {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public String doInBackground(ResponseModel... responseModelArr) {
+            if (responseModelArr == null || responseModelArr.length == 0 || responseModelArr[0] == null
+                    || responseModelArr[0].getMethods() == null || responseModelArr[0].getMethods().isEmpty()) {
+                return "NoData";
+            }
             this.method = responseModelArr[0];
-            if (Splash_Activity.this.GetDate_Publish().equals(this.method.getMethods().get(0).getDate())) {
+            if (Splash_Activity.this.GetDate_Publish().equals(this.method.getMethods().get(0).getDate())
+                    && Splash_Activity.this.dbHelper.isAvailableRow_CATEGORY()) {
                 Splash_Activity.this.runOnUiThread(new Runnable() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.LongOperation.1
                     @Override // java.lang.Runnable
                     public void run() {
@@ -193,7 +223,7 @@ public class Splash_Activity extends AppCompatActivity {
                         Splash_Activity.this.GoToMain();
                     }
                 });
-                return "Executed";
+                return "Cached";
             }
             Splash_Activity.this.runOnUiThread(new Runnable() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.LongOperation.2
                 @Override // java.lang.Runnable
@@ -244,6 +274,13 @@ public class Splash_Activity extends AppCompatActivity {
         /* JADX INFO: Access modifiers changed from: protected */
         @Override // android.os.AsyncTask
         public void onPostExecute(String str) {
+            if ("Cached".equals(str)) {
+                return;
+            }
+            if (this.method == null || this.method.getMethods() == null || this.method.getMethods().isEmpty()) {
+                Splash_Activity.this.GoToMain();
+                return;
+            }
             new Handler().postDelayed(new Runnable() { // from class: ir.acupuncture.platform.Activity.Splash_Activity.LongOperation.3
                 @Override // java.lang.Runnable
                 public void run() {

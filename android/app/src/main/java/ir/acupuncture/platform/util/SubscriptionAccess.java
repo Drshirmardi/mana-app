@@ -1,0 +1,86 @@
+package ir.acupuncture.platform.util;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+import java.util.TimeZone;
+
+/** UI cache of the server entitlement, used to unlock already-downloaded records. */
+public final class SubscriptionAccess {
+    private static final long MILLIS_PER_DAY = 24L * 60L * 60L * 1000L;
+    private static final String PREFS = "prefs";
+    private static final String STARTS_AT = "subscription_starts_at_ms";
+    private static final String EXPIRES_AT = "subscription_expires_at_ms";
+    private static final String SERVER_TIME = "subscription_server_time_ms";
+    private static final String ELAPSED_AT = "subscription_elapsed_at_ms";
+
+    private SubscriptionAccess() { }
+
+    public static void save(Context context, String startsAt, String expiresAt, String serverNow) {
+        long start = parseUtc(startsAt);
+        long expiry = parseUtc(expiresAt);
+        long server = parseUtc(serverNow);
+        if (start <= 0 || expiry <= start || server <= 0) {
+            clear(context);
+            return;
+        }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(STARTS_AT, start)
+                .putLong(EXPIRES_AT, expiry)
+                .putLong(SERVER_TIME, server)
+                .putLong(ELAPSED_AT, SystemClock.elapsedRealtime())
+                .apply();
+    }
+
+    public static void clear(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .remove(STARTS_AT).remove(EXPIRES_AT).remove(SERVER_TIME).remove(ELAPSED_AT).apply();
+    }
+
+    public static boolean isActive(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long start = prefs.getLong(STARTS_AT, 0);
+        long expiry = prefs.getLong(EXPIRES_AT, 0);
+        long serverTime = prefs.getLong(SERVER_TIME, 0);
+        long elapsedAt = prefs.getLong(ELAPSED_AT, 0);
+        if (start <= 0 || expiry <= start || serverTime <= 0 || elapsedAt <= 0) return false;
+
+        long trustedNow = trustedNow(serverTime, elapsedAt);
+        return trustedNow >= start && trustedNow < expiry;
+    }
+
+    /** Returns -1 if no trusted expiry is cached, 0 if expired, otherwise rounded-up days remaining. */
+    public static long getRemainingDays(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long start = prefs.getLong(STARTS_AT, 0);
+        long expiry = prefs.getLong(EXPIRES_AT, 0);
+        long serverTime = prefs.getLong(SERVER_TIME, 0);
+        long elapsedAt = prefs.getLong(ELAPSED_AT, 0);
+        if (start <= 0 || expiry <= start || serverTime <= 0 || elapsedAt <= 0) return -1;
+
+        long remaining = expiry - trustedNow(serverTime, elapsedAt);
+        if (remaining <= 0) return 0;
+        return (remaining / MILLIS_PER_DAY) + (remaining % MILLIS_PER_DAY == 0 ? 0 : 1);
+    }
+
+    private static long trustedNow(long serverTime, long elapsedAt) {
+        long elapsedNow = SystemClock.elapsedRealtime();
+        return elapsedNow >= elapsedAt
+                ? serverTime + elapsedNow - elapsedAt
+                : System.currentTimeMillis();
+    }
+
+    private static long parseUtc(String value) {
+        if (value == null || value.isEmpty()) return 0;
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+        format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        try {
+            return format.parse(value).getTime();
+        } catch (ParseException error) {
+            return 0;
+        }
+    }
+}

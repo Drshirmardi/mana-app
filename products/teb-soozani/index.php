@@ -9,6 +9,7 @@ $parts = array_values(array_filter(explode('/', trim($path, '/')), 'strlen'));
 $controller = isset($parts[0]) ? $parts[0] : '';
 $method = isset($parts[1]) ? $parts[1] : '';
 $method = explode('?', $method, 2)[0];
+$route = $controller . '/' . $method;
 
 if ($controller === '' || $method === '') {
     http_response_code(404);
@@ -19,13 +20,14 @@ if ($controller === 'admin' && $method === 'login') {
     // The admin login establishes the web session used by the panel.
 } elseif ($controller === 'admin-panel' && $method === 'loginForm') {
     // The login form is public so administrators can establish a session.
-} elseif (in_array($controller . '/' . $method, array(
+} elseif (in_array($route, array(
     'data/showAll',
     'data/getConf',
     'category/showAll',
     'pain/showPainsOfCategory',
     'billing/access',
     'billing/checkout',
+    'billing/payment-status',
     'media/serve',
     'auth/logout'
 ), true)) {
@@ -34,12 +36,19 @@ if ($controller === 'admin' && $method === 'login') {
     } else {
         $authenticatedPhone = authRequireApiToken();
     }
-} else {
+} elseif (!in_array($route, array('billing/gateway-webhook', 'billing/return'), true)) {
     if (empty($_SESSION['isLoggedIn'])) {
         header('Location: ../admin-panel/loginForm');
         exit();
     }
 }
+
+$methodAliases = array(
+    'billing/gateway-webhook' => 'gatewayWebhook',
+    'billing/payment-status' => 'paymentStatus',
+    'billing/return' => 'returnPage'
+);
+if (isset($methodAliases[$route])) $method = $methodAliases[$route];
 
 //parameters
 $params = array();

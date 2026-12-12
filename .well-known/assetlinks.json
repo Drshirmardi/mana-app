@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ir.persiscode.subscribebazaar",
+      "sha256_cert_fingerprints": [
+        "32:49:2B:E6:1D:75:C2:03:A1:94:FC:D5:2A:0C:3F:52:FC:B1:9E:D3:17:23:A5:AD:8A:E7:0B:24:2C:01:D9:8B"
+      ]
+    }
+  }
+]

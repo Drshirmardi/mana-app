@@ -12,6 +12,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.BaseRequestOptions;
 import com.bumptech.glide.request.RequestOptions;
 import ir.acupuncture.platform.Listener.MyOnClickListener;
+import ir.acupuncture.platform.MainActivity;
 import ir.persiscode.subscribebazaar.R;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,10 +69,19 @@ public class SectionListDataAdapter extends RecyclerView.Adapter<SectionListData
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view2) {
                     int adapterPosition;
-                    if (SectionListDataAdapter.this.myOnClickListener == null || (adapterPosition = SingleItemRowHolder.this.getAdapterPosition()) == -1) {
+                    if ((adapterPosition = SingleItemRowHolder.this.getAdapterPosition()) == RecyclerView.NO_POSITION) {
                         return;
                     }
-                    SectionListDataAdapter.this.myOnClickListener.Image_click(SectionListDataAdapter.this.mContext, adapterPosition, (ArrayList) SectionListDataAdapter.this.items_url, SectionListDataAdapter.this.title);
+                    if (SectionListDataAdapter.this.mContext instanceof MainActivity) {
+                        ((MainActivity) SectionListDataAdapter.this.mContext).openImageGallery(
+                                new ArrayList<>(SectionListDataAdapter.this.items_url), adapterPosition,
+                                SectionListDataAdapter.this.title);
+                    } else if (SectionListDataAdapter.this.myOnClickListener != null) {
+                        SectionListDataAdapter.this.myOnClickListener.Image_click(
+                                SectionListDataAdapter.this.mContext, adapterPosition,
+                                new ArrayList<>(SectionListDataAdapter.this.items_url),
+                                SectionListDataAdapter.this.title);
+                    }
                 }
             });
         }

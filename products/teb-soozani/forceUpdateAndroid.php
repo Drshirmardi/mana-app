@@ -5,7 +5,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 // Release policy is kept separate so it can be changed through cPanel File Manager.
 $policy = require __DIR__ . '/system/app_update.php';
 $currentVersionCode = 8;
-$apkPath = __DIR__ . '/downloads/mana-app-latest.apk';
+$apkPath = __DIR__ . '/downloads/mana-app-1.8.apk';
 $releaseAvailable = is_file($apkPath) && filesize($apkPath) > 1024;
 $mode = isset($policy['mode']) ? strtolower(trim($policy['mode'])) : 'optional';
 if (!in_array($mode, array('optional', 'required', 'retired'), true)) {

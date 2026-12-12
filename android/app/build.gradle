@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+def manaReleaseSigningFile = new File(System.getProperty('user.home'), '.android/mana-app-release.properties')
+def manaReleaseSigning = new Properties()
+if (manaReleaseSigningFile.exists()) {
+    manaReleaseSigningFile.withInputStream { manaReleaseSigning.load(it) }
+}
+
 android {
     namespace 'ir.persiscode.subscribebazaar'
     sourceSets { main { res.srcDirs = ['src/main/res-apktool']; assets.srcDirs = ['src/main/assets-apktool']; java.exclude '**/R.java', '**/BuildConfig.java', 'com/android/volley/**' } }
@@ -9,8 +15,29 @@ android {
         minSdk 16
         targetSdk 34
         multiDexEnabled true
-        versionCode 7
-        versionName '1.6-independent'
+        versionCode 9
+        versionName '1.8'
+    }
+
+    signingConfigs {
+        release {
+            if (manaReleaseSigningFile.exists()) {
+                storeFile file(manaReleaseSigning.getProperty('storeFile'))
+                storePassword manaReleaseSigning.getProperty('storePassword')
+                keyAlias manaReleaseSigning.getProperty('keyAlias')
+                keyPassword manaReleaseSigning.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (manaReleaseSigningFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    lint {
+        disable += 'ResourceCycle'
     }
 
     compileOptions {

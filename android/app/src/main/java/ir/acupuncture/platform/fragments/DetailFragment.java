@@ -84,7 +84,6 @@ public class DetailFragment extends Fragment implements MyOnClickListener {
 
         @Override // android.content.BroadcastReceiver
         public void onReceive(Context context, Intent intent) {
-            intent.getExtras().getBoolean("list");
             Bundle extras = intent.getExtras();
             if (extras != null) {
                 this.urlsArrayList = new ArrayList<>();

@@ -71,8 +71,21 @@ class DataController
 
     public function getConf()
     {
+        require_once __DIR__ . '/../system/payment_gateway.php';
         $response = $this->db->query('SELECT price, durationDays, enabled FROM AppPlan WHERE id = 1', array());
-        if ($response) $response[0]['checkoutEnabled'] = false;
+        if ($response) {
+            $amountRial = manaPaymentPlanAmount($response[0]['price']);
+            $unit = isset($GLOBALS['config']['payment']['plan_price_unit'])
+                ? strtoupper($GLOBALS['config']['payment']['plan_price_unit'])
+                : null;
+            $response[0]['priceUnit'] = $unit;
+            $response[0]['priceIrr'] = $amountRial;
+            $response[0]['currency'] = 'IRR';
+            $response[0]['checkoutEnabled'] = (int) $response[0]['enabled'] === 1
+                && (int) $response[0]['durationDays'] >= 1
+                && (int) $response[0]['durationDays'] <= 3650
+                && $amountRial !== null && manaPaymentCheckoutEnabled();
+        }
         customEcho($response);
     }
 

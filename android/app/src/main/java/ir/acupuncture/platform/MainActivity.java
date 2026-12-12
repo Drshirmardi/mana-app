@@ -38,9 +38,12 @@ import ir.acupuncture.platform.fragments.Shortcut_Detail_Fragment;
 import ir.acupuncture.platform.service.APIClient_Server;
 import ir.acupuncture.platform.util.FullscreenDialog;
 import ir.acupuncture.platform.util.Netconnection;
+import ir.persiscode.subscribebazaar.R;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import java.util.ArrayList;
+import ir.acupuncture.platform.fragments.pictureBrowserFragment;
 
 /* JADX INFO: loaded from: classes2.dex */
 public class MainActivity extends AppCompatActivity {
@@ -110,31 +113,52 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void checkVersion() {
-        PackageInfo packageInfo;
+        checkVersion(false);
+    }
+
+    public void checkVersion(final boolean showStatus) {
+        final int installedVersion;
         try {
-            packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-            packageInfo = null;
+            PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            installedVersion = packageInfo.versionCode;
+        } catch (PackageManager.NameNotFoundException error) {
+            if (showStatus) Toast.makeText(this, R.string.update_check_failed, Toast.LENGTH_SHORT).show();
+            return;
         }
-        final int i = packageInfo.versionCode;
-        Netconnection.isOnline(this);
         isForce = false;
-        this.apiInterface.Check_ForceUpdate().enqueue(new Callback<ForceUpdate>() { // from class: ir.acupuncture.platform.MainActivity.1
-            @Override // retrofit2.Callback
-            public void onFailure(Call<ForceUpdate> call, Throwable th) {
+        this.apiInterface.Check_ForceUpdate().enqueue(new Callback<ForceUpdate>() {
+            @Override
+            public void onFailure(Call<ForceUpdate> call, Throwable error) {
+                if (showStatus && !isFinishing())
+                    Toast.makeText(MainActivity.this, R.string.update_check_failed, Toast.LENGTH_SHORT).show();
             }
 
-            @Override // retrofit2.Callback
+            @Override
             public void onResponse(Call<ForceUpdate> call, Response<ForceUpdate> response) {
-                if (response.body().getLastVC().longValue() > i) {
-                    MainActivity.isForce = response.body().getForceEnable().booleanValue();
-                    FullscreenDialog fullscreenDialogNewInstance = FullscreenDialog.newInstance(response.body());
-                    fullscreenDialogNewInstance.setCancelable(false);
-                    fullscreenDialogNewInstance.show(MainActivity.this.getSupportFragmentManager(), "tag");
+                ForceUpdate release = response.isSuccessful() ? response.body() : null;
+                if (release == null || release.getLastVC() == null) {
+                    if (showStatus && !isFinishing())
+                        Toast.makeText(MainActivity.this, R.string.update_check_failed, Toast.LENGTH_SHORT).show();
                     return;
                 }
-                MainActivity.isForce = false;
+                String mode = release.getMode();
+                boolean retired = "retired".equalsIgnoreCase(mode);
+                boolean hasNewVersion = release.getLastVC() > installedVersion;
+                if (retired || hasNewVersion) {
+                    boolean force = retired
+                            || ("required".equalsIgnoreCase(mode) && hasNewVersion)
+                            || (mode == null && Boolean.TRUE.equals(release.getForceEnable()));
+                    isForce = force;
+                    if (getSupportFragmentManager().findFragmentByTag("tag") == null && !isFinishing()) {
+                        FullscreenDialog dialog = FullscreenDialog.newInstance(release);
+                        dialog.setCancelable(!force);
+                        dialog.show(getSupportFragmentManager(), "tag");
+                    }
+                } else {
+                    isForce = false;
+                    if (showStatus && !isFinishing())
+                        Toast.makeText(MainActivity.this, R.string.update_up_to_date, Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }
@@ -170,6 +194,18 @@ public class MainActivity extends AppCompatActivity {
         fragmentTransactionBeginTransaction.replace(ir.persiscode.subscribebazaar.R.id.container, fragment);
         fragmentTransactionBeginTransaction.addToBackStack(String.valueOf(fragment));
         fragmentTransactionBeginTransaction.commit();
+    }
+
+    public void openImageGallery(ArrayList<String> images, int position, String title) {
+        if (images == null || images.isEmpty()) return;
+        int selectedPosition = Math.max(0, Math.min(position, images.size() - 1));
+        get_Fram().setVisibility(View.GONE);
+        getNav().setVisibility(View.GONE);
+        Fragment gallery = pictureBrowserFragment.newInstance(images, this, "", title, selectedPosition);
+        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+        transaction.replace(ir.persiscode.subscribebazaar.R.id.container, gallery);
+        transaction.addToBackStack("picture-gallery");
+        transaction.commit();
     }
 
     @Override // androidx.activity.ComponentActivity, android.app.Activity

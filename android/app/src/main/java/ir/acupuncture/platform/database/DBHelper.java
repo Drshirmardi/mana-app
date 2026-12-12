@@ -28,11 +28,17 @@ import ir.acupuncture.platform.Model.DataModel.TangCat;
 import ir.acupuncture.platform.Model.DataModel.TangPain;
 import ir.acupuncture.platform.Model.DataModel.Treatment;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
+import ir.acupuncture.platform.util.SubscriptionAccess;
 import java.util.ArrayList;
 import java.util.List;
 
 /* JADX INFO: loaded from: classes2.dex */
 public class DBHelper extends SQLiteOpenHelper {
+    private boolean hasPremiumAccess(String sku) {
+        return this._context.getSharedPreferences("prefs", 0).getBoolean(sku + "_paid", false)
+                || SubscriptionAccess.isActive(this._context);
+    }
+
     private static String legacyPurchaseValue(String value) {
         return value == null ? "" : value;
     }
@@ -500,7 +506,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(KEY_METHOD_guideFa, legacyPurchaseValue(list.get(i).getGuideFa()));
             contentValues.put(KEY_METHOD_guideEn, legacyPurchaseValue(list.get(i).getGuideEn()));
             contentValues.put("icon", legacyPurchaseValue(list.get(i).getIcon()));
-            if (this._context.getSharedPreferences("prefs", 0).getBoolean(list.get(i).getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
+            if (hasPremiumAccess(list.get(i).getSku())) {
                 contentValues.put("ispremium", "0");
             } else {
                 contentValues.put("ispremium", list.get(i).getIsPremium() == null ? "1" : list.get(i).getIsPremium());
@@ -575,7 +581,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 category.setSku(cursorRawQuery.getString(5));
                 category.setPrice(cursorRawQuery.getString(6));
                 category.setIsPublish(cursorRawQuery.getString(7));
-                if (this._context.getSharedPreferences("prefs", 0).getBoolean(category.getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
+                if (hasPremiumAccess(category.getSku())) {
                     category.setIsPremium("0");
                 }
                 arrayList.add(category);
@@ -597,13 +603,14 @@ public class DBHelper extends SQLiteOpenHelper {
                 method.setGuideFa(cursorRawQuery.getString(4));
                 method.setGuideEn(cursorRawQuery.getString(5));
                 method.setIcon(cursorRawQuery.getString(6));
-                if (mainViewModel.Get_Buyed_item_Sku(method.getId()).equals("1")) {
+                method.setSku(cursorRawQuery.getString(9));
+                if (hasPremiumAccess(method.getSku())
+                        || mainViewModel.Get_Buyed_item_Sku(method.getId()).equals("1")) {
                     method.setIsPremium("0");
                 } else {
                     method.setIsPremium(cursorRawQuery.getString(7));
                 }
                 method.setPrice(cursorRawQuery.getString(8));
-                method.setSku(cursorRawQuery.getString(9));
                 method.setIsPublish(cursorRawQuery.getString(10));
                 method.setMoreDetailsFa(cursorRawQuery.getString(11));
                 method.setMoreDetailsEn(cursorRawQuery.getString(12));
@@ -646,7 +653,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 psychotypeCat.setPrice(cursorRawQuery.getString(11));
                 psychotypeCat.setSku(cursorRawQuery.getString(12));
                 psychotypeCat.setIsPublish(cursorRawQuery.getString(13));
-                if (this._context.getSharedPreferences("prefs", 0).getBoolean(psychotypeCat.getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
+                if (hasPremiumAccess(psychotypeCat.getSku())) {
                     psychotypeCat.setIsPremium("0");
                 }
                 arrayList.add(psychotypeCat);
@@ -699,7 +706,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 diverjentPain.setIsPublish(cursorRawQuery.getString(8));
                 diverjentPain.setDiverjentDetails(diverjentDetails);
                 diverjentPain.setBkmark(cursorRawQuery.getString(10));
-                if (this._context.getSharedPreferences("prefs", 0).getBoolean(diverjentPain.getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
+                if (hasPremiumAccess(diverjentPain.getSku())) {
                     diverjentPain.setIsPremium("0");
                 }
                 arrayList.add(diverjentPain);
@@ -778,7 +785,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 shortcutExtraPain.setSku(cursorRawQuery.getString(7));
                 shortcutExtraPain.setIsPublish(cursorRawQuery.getString(8));
                 shortcutExtraPain.setShortcutDetails(this.detail_shortcutPain);
-                if (this._context.getSharedPreferences("prefs", 0).getBoolean(shortcutExtraPain.getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
+                if (hasPremiumAccess(shortcutExtraPain.getSku())) {
                     shortcutExtraPain.setIsPremium("0");
                 }
                 arrayList.add(shortcutExtraPain);
@@ -822,7 +829,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 disharmonyPain.setPrice(cursorRawQuery.getString(10));
                 disharmonyPain.setSku(cursorRawQuery.getString(11));
                 disharmonyPain.setIsPublish(cursorRawQuery.getString(12));
-                if (this._context.getSharedPreferences("prefs", 0).getBoolean(disharmonyPain.getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
+                if (hasPremiumAccess(disharmonyPain.getSku())) {
                     disharmonyPain.setIsPremium("0");
                 }
                 arrayList.add(disharmonyPain);
@@ -1676,7 +1683,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 diverjentDetails.setPrice(cursorRawQuery.getString(9));
                 diverjentDetails.setSku(cursorRawQuery.getString(10));
                 diverjentDetails.setIsPublish(cursorRawQuery.getString(11));
-                if (this._context.getSharedPreferences("prefs", 0).getBoolean(diverjentDetails.getSku() + "_paid", false) || this._context.getSharedPreferences("prefs", 0).getBoolean(this.skuApp + "_paid", false)) {
+                if (hasPremiumAccess(diverjentDetails.getSku())) {
                     diverjentDetails.setIsPremium("0");
                 }
                 arrayList.add(diverjentDetails);

@@ -12,3 +12,14 @@ wp-content/litespeed/
 wp-content/wflogs/
 error_log
 debug.log
+
+# Android signing credentials and local release artifacts
+/android/key/
+/android/.idea/
+/android/app/release/
+*.jks
+*.keystore
+
+# Local database backups and crash dumps
+/backup-databse/
+/hs_err_pid*.log

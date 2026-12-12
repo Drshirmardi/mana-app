@@ -1,5 +1,6 @@
 <?php
-$apkPath = __DIR__ . '/downloads/mana-app-latest.apk';
+$apkFileName = 'mana-app-1.8.apk';
+$apkPath = __DIR__ . '/downloads/' . $apkFileName;
 $apkExists = is_file($apkPath) && filesize($apkPath) > 1024;
 
 if (isset($_GET['download']) && $_GET['download'] === '1') {
@@ -10,7 +11,7 @@ if (isset($_GET['download']) && $_GET['download'] === '1') {
     }
 
     header('Content-Type: application/vnd.android.package-archive');
-    header('Content-Disposition: attachment; filename="mana-app-latest.apk"');
+    header('Content-Disposition: attachment; filename="' . $apkFileName . '"');
     header('Content-Length: ' . filesize($apkPath));
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store');

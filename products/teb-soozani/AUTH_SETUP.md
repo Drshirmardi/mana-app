@@ -6,6 +6,10 @@
 4. Set environment to `production` and SMS mode to `provider`. Test mode only accepts loopback HTTP requests when environment is `testing`.
 5. Before publishing, verify private files are outside the document root and direct `/upload/...` requests return 403. The migration script changes the configured database and filesystem only with `--apply`.
 
+## AI assistant
+
+Set `$config['ai']['api_url']`, `$config['ai']['api_key']`, and `$config['ai']['model']` in the private `system/config.php`, using the HTTPS Chat Completions URL and model format shown in `system/config.example.php`. Keep the API key on the host; never add it to Git or the Flutter app. `POST /ai/chat.php` accepts a bearer-authenticated JSON body with a `message`, searches published Mana content in MySQL, and returns a normal JSON response containing `answer` and related `sources`. Source images are included only for users with an active plan, matching the protected media route. Configure and test the endpoint before enabling AI in a release build.
+
 Mobile content and media routes require a bearer token. Premium content and images require a current row in `AppEntitlements`. The app checks token validity on startup and refreshes its local database before opening the content screens. Expired or revoked tokens return the user to OTP login.
 
 `AppPlan` stores one full-app price, duration, and enabled flag; duration defaults to 365 days. The Mana backend is authoritative for account ownership, amount, duration, provider verification, and entitlement changes. The Android app must not submit an amount or activate an entitlement locally. Existing Bazaar and Zarinpal purchase tables are kept as history and do not grant entitlements.

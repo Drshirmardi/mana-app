@@ -25,3 +25,6 @@ $config['payment']['gateway_api_key'] = 'REPLACE_WITH_MANA_GATEWAY_API_KEY';
 $config['payment']['gateway_checkout_origin'] = 'https://drshirmardi.com';
 $config['payment']['return_url'] = 'https://www.mana-app.ir/products/teb-soozani/billing/return';
 $config['payment']['webhook_secret'] = 'REPLACE_WITH_A_DISTINCT_RANDOM_WEBHOOK_SECRET';
+$config['ai']['api_url'] = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+$config['ai']['api_key'] = 'REPLACE_WITH_LLM_API_KEY';
+$config['ai']['model'] = 'gemini-3.5-flash-lite';

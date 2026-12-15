@@ -19,6 +19,8 @@ public class PaymentStatusResponse {
     public String getPaymentStatus() { return paymentStatus; }
     public String getFailureReason() { return failureReason; }
     public boolean isCheckoutReady() { return checkoutReady; }
+    @SerializedName("retry_requires_confirmation") private boolean retryRequiresConfirmation;
+    public boolean isRetryRequiresConfirmation() { return retryRequiresConfirmation; }
     public boolean isCancellationPending() { return cancellationPending; }
     public boolean isActive() { return active; }
     public String getExpiresAt() { return expiresAt; }

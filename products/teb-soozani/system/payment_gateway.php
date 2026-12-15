@@ -195,6 +195,18 @@ function manaPaymentValidGatewayPayment($payment, $expectedReference, $expectedA
     return true;
 }
 
+
+/** A retry is an explicit customer decision, not proof that the old payment failed. */
+function manaPaymentRetryRequiresConfirmation($payment, $localStatus)
+{
+    return is_array($payment)
+        && $localStatus === 'REQUIRES_RECONCILIATION'
+        && ($payment['status'] ?? null) === 'REQUIRES_RECONCILIATION'
+        && ($payment['providerResultCode'] ?? null) === '-1'
+        && ($payment['checkoutReady'] ?? null) === false
+        && ($payment['retryRequiresConfirmation'] ?? null) === true;
+}
+
 function manaPaymentValidCheckoutUrl($url)
 {
     global $config;

@@ -27,6 +27,10 @@ public interface APIInterface_Server {
     @POST("billing/checkout")
     Call<PaymentCheckoutResponse> createCheckout(@Header("Idempotency-Key") String idempotencyKey);
 
+    @POST("billing/checkout")
+    Call<PaymentCheckoutResponse> createRetryCheckout(@Header("Idempotency-Key") String idempotencyKey,
+            @Header("X-Retry-Order-Id") String retryOrderId);
+
     @POST("billing/payment-status")
     Call<PaymentStatusResponse> getPaymentStatus(@retrofit2.http.Body PaymentStatusRequest request);
 

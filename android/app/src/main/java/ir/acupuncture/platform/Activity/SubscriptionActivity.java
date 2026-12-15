@@ -34,6 +34,7 @@ public class SubscriptionActivity extends AppCompatActivity {
     private static final String PREF_ORDER_ID = "payment_order_id";
     private static final String PREF_REQUEST_KEY = "payment_request_key";
     private static final String PREF_ACCOUNT = "payment_account_phone";
+    private static final String PREF_RETRY_ORDER = "payment_retry_order_id";
     private static final long STATUS_CHECK_COOLDOWN_MS = 5000;
 
     private APIInterface_Server api;
@@ -51,7 +52,9 @@ public class SubscriptionActivity extends AppCompatActivity {
     private boolean returnLinkPending;
     private boolean activeSubscription;
     private boolean checkoutReady;
-    private boolean cancellationNoticeShown;
+    private boolean retryRequiresConfirmation;
+    private int automaticChecksRemaining;
+    private final Runnable automaticStatusCheck = this::checkPaymentStatus;
     private long nextManualStatusCheck;
     private AlertDialog paymentDialog;
     private final Runnable enableStatusCheck = this::updateButtons;
@@ -110,6 +113,7 @@ public class SubscriptionActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         checkButton.removeCallbacks(enableStatusCheck);
+        checkButton.removeCallbacks(automaticStatusCheck);
         if (paymentDialog != null) paymentDialog.dismiss();
         super.onDestroy();
     }
@@ -184,7 +188,33 @@ public class SubscriptionActivity extends AppCompatActivity {
     }
 
     private void startOrResumeCheckout() {
-        if (busy || !checkoutEnabled || (getPendingOrderId() != null && !checkoutReady)) return;
+        if (busy || !checkoutEnabled) return;
+        String orderId = getPendingOrderId();
+        String retryOrder = prefs.getString(PREF_RETRY_ORDER, null);
+        if (orderId != null && orderId.equals(retryOrder)) {
+            submitCheckout(retryOrder);
+            return;
+        }
+        if (orderId != null && retryRequiresConfirmation) {
+            new AlertDialog.Builder(this)
+                    .setMessage(R.string.subscription_retry_confirmation)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.subscription_retry_confirm, (dialog, which) -> {
+                        if (busy || !checkoutEnabled || !retryRequiresConfirmation || !orderId.equals(getPendingOrderId())) return;
+                        prefs.edit().putString(PREF_REQUEST_KEY, UUID.randomUUID().toString())
+                                .putString(PREF_RETRY_ORDER, orderId)
+                                .putString(PREF_ACCOUNT, currentAccount()).apply();
+                        submitCheckout(orderId);
+                    }).show();
+            return;
+        }
+        if (orderId != null && !checkoutReady) return;
+        submitCheckout(null);
+    }
+
+    private void submitCheckout(String retryOrder) {
+        checkButton.removeCallbacks(automaticStatusCheck);
+        automaticChecksRemaining = 0;
         String requestKey = prefs.getString(PREF_REQUEST_KEY, null);
         if (requestKey == null || requestKey.isEmpty()) {
             requestKey = UUID.randomUUID().toString();
@@ -193,7 +223,9 @@ public class SubscriptionActivity extends AppCompatActivity {
         }
         final String checkoutKey = requestKey;
         setBusy(true);
-        api.createCheckout(checkoutKey).enqueue(new Callback<PaymentCheckoutResponse>() {
+        Call<PaymentCheckoutResponse> checkoutCall = retryOrder == null
+                ? api.createCheckout(checkoutKey) : api.createRetryCheckout(checkoutKey, retryOrder);
+        checkoutCall.enqueue(new Callback<PaymentCheckoutResponse>() {
             @Override
             public void onResponse(Call<PaymentCheckoutResponse> call,
                                    Response<PaymentCheckoutResponse> response) {
@@ -206,6 +238,11 @@ public class SubscriptionActivity extends AppCompatActivity {
                     return;
                 }
                 savePending(body.getOrderId(), checkoutKey);
+                if (body.isCheckoutIntentFulfilled()) {
+                    showPaymentResult(null, true);
+                    loadPlan();
+                    return;
+                }
                 if ("PAID".equals(body.getPaymentStatus())) {
                     checkPaymentStatus();
                     return;
@@ -218,7 +255,7 @@ public class SubscriptionActivity extends AppCompatActivity {
                     updateCheckoutLabel(true);
                     openCheckout(body.getCheckoutUrl());
                 } else {
-                    showPendingStatus(body.getPaymentStatus(), false, body.isCancellationPending());
+                    showPendingStatus(body.getPaymentStatus(), false, body.isCancellationPending(), body.isRetryRequiresConfirmation());
                 }
             }
 
@@ -231,6 +268,7 @@ public class SubscriptionActivity extends AppCompatActivity {
     }
 
     private void checkPaymentStatus() {
+        checkButton.removeCallbacks(automaticStatusCheck);
         if (busy) return;
         String orderId = getPendingOrderId();
         if (!isOrderId(orderId)) {
@@ -255,18 +293,18 @@ public class SubscriptionActivity extends AppCompatActivity {
                     return;
                 }
                 String status = body.getPaymentStatus();
-                if ("PAID".equals(status)) {
+                if (body.isCheckoutIntentFulfilled() || "PAID".equals(status)) {
                     activeSubscription = body.isActive();
                     if (activeSubscription) {
                         SubscriptionAccess.save(SubscriptionActivity.this, body.getStartsAt(),
                                 body.getExpiresAt(), body.getServerNow());
                     }
-                    showPaymentResult(null, true);
+                    showPaymentResult(null, true, body.isDuplicatePaymentReview());
                     loadPlan();
                 } else if ("FAILED".equals(status)) {
                     showPaymentResult(body.getFailureReason(), false);
                 } else {
-                    showPendingStatus(status, body.isCheckoutReady(), body.isCancellationPending());
+                    showPendingStatus(status, body.isCheckoutReady(), body.isCancellationPending(), body.isRetryRequiresConfirmation());
                     checkReturnOrder();
                 }
             }
@@ -281,28 +319,35 @@ public class SubscriptionActivity extends AppCompatActivity {
         });
     }
 
-    private void showPendingStatus(String status, boolean canResume, boolean cancellationPending) {
-        updateCheckoutLabel(canResume && !cancellationPending);
+    private void showPendingStatus(String status, boolean canResume, boolean cancellationPending, boolean canRetry) {
+        updateCheckoutLabel(canResume && !cancellationPending, canRetry);
         checkButton.setVisibility(View.VISIBLE);
-        if (cancellationPending) {
+        if (canRetry) {
+            paymentState.setText(R.string.subscription_retry_available);
+        } else if (cancellationPending) {
             paymentState.setText(R.string.subscription_cancellation_pending);
-            if (!cancellationNoticeShown) {
-                cancellationNoticeShown = true;
-                showPaymentDialog(R.string.subscription_cancellation_pending);
-            }
         } else {
             paymentState.setText("REQUIRES_RECONCILIATION".equals(status)
                     ? R.string.subscription_review_required : R.string.subscription_pending);
         }
+        if (!canRetry && !canResume && automaticChecksRemaining > 0) {
+            automaticChecksRemaining--;
+            checkButton.postDelayed(automaticStatusCheck, STATUS_CHECK_COOLDOWN_MS);
+        }
     }
 
     private void showPaymentResult(String reason, boolean paid) {
+        showPaymentResult(reason, paid, false);
+    }
+
+    private void showPaymentResult(String reason, boolean paid, boolean duplicateReview) {
         boolean showDialog = getPendingOrderId() != null;
         clearPending();
         returnLinkPending = false;
         checkoutWasOpened = false;
         updateCheckoutLabel(false);
-        int message = paid ? R.string.subscription_confirmed
+        int message = duplicateReview ? R.string.subscription_duplicate_review
+                : paid ? R.string.subscription_confirmed
                 : "USER_CANCELLED".equals(reason) ? R.string.subscription_cancelled
                 : "PAYMENT_EXPIRED".equals(reason) ? R.string.subscription_expired
                 : R.string.subscription_failed;
@@ -329,8 +374,16 @@ public class SubscriptionActivity extends AppCompatActivity {
     }
 
     private void updateCheckoutLabel(boolean canResume) {
+        updateCheckoutLabel(canResume, false);
+    }
+
+    private void updateCheckoutLabel(boolean canResume, boolean canRetry) {
         checkoutReady = canResume;
-        primaryButton.setText(canResume ? R.string.subscription_resume
+        retryRequiresConfirmation = canRetry;
+        boolean retryInProgress = getPendingOrderId() != null
+                && getPendingOrderId().equals(prefs.getString(PREF_RETRY_ORDER, null));
+        primaryButton.setText((canRetry || retryInProgress) ? R.string.subscription_retry
+                : canResume ? R.string.subscription_resume
                 : getPendingOrderId() != null ? R.string.subscription_waiting
                 : activeSubscription ? R.string.subscription_renew : R.string.subscription_buy);
         updateButtons();
@@ -395,6 +448,7 @@ public class SubscriptionActivity extends AppCompatActivity {
         if (!returnLinkPending || busy) return;
         returnLinkPending = false;
         if (getPendingOrderId() != null) {
+            automaticChecksRemaining = 3;
             updateCheckoutLabel(false);
             checkPaymentStatus();
         }
@@ -408,6 +462,7 @@ public class SubscriptionActivity extends AppCompatActivity {
 
     private void savePending(String orderId, String requestKey) {
         prefs.edit().putString(PREF_ORDER_ID, orderId)
+                .remove(PREF_RETRY_ORDER)
                 .putString(PREF_REQUEST_KEY, requestKey)
                 .putString(PREF_ACCOUNT, currentAccount()).apply();
         checkButton.setVisibility(View.VISIBLE);
@@ -427,9 +482,11 @@ public class SubscriptionActivity extends AppCompatActivity {
     }
 
     private void clearPending() {
-        prefs.edit().remove(PREF_ORDER_ID).remove(PREF_REQUEST_KEY).remove(PREF_ACCOUNT).apply();
+        prefs.edit().remove(PREF_ORDER_ID).remove(PREF_REQUEST_KEY).remove(PREF_ACCOUNT).remove(PREF_RETRY_ORDER).apply();
+        checkButton.removeCallbacks(automaticStatusCheck);
+        automaticChecksRemaining = 0;
         checkButton.setVisibility(View.GONE);
-        cancellationNoticeShown = false;
+        retryRequiresConfirmation = false;
     }
 
     private String safe(String value) {
@@ -443,7 +500,9 @@ public class SubscriptionActivity extends AppCompatActivity {
     }
 
     private void updateButtons() {
-        boolean canCheckout = checkoutEnabled && (getPendingOrderId() == null || checkoutReady);
+        String pendingOrder = getPendingOrderId();
+        boolean retryInProgress = pendingOrder != null && pendingOrder.equals(prefs.getString(PREF_RETRY_ORDER, null));
+        boolean canCheckout = checkoutEnabled && (pendingOrder == null || checkoutReady || retryRequiresConfirmation || retryInProgress);
         primaryButton.setEnabled(!busy && canCheckout);
         primaryButton.setAlpha(canCheckout ? 1f : 0.5f);
         checkButton.setEnabled(!busy && SystemClock.elapsedRealtime() >= nextManualStatusCheck);

@@ -16,6 +16,10 @@ public class PaymentCheckoutResponse {
     public String getCheckoutUrl() { return checkoutUrl; }
     public String getFailureReason() { return failureReason; }
     @SerializedName("retry_requires_confirmation") private boolean retryRequiresConfirmation;
+    @SerializedName("checkout_intent_fulfilled") private boolean checkoutIntentFulfilled;
+    @SerializedName("duplicate_payment_review") private boolean duplicatePaymentReview;
+    public boolean isCheckoutIntentFulfilled() { return checkoutIntentFulfilled; }
+    public boolean isDuplicatePaymentReview() { return duplicatePaymentReview; }
     public boolean isRetryRequiresConfirmation() { return retryRequiresConfirmation; }
     public boolean isCancellationPending() { return cancellationPending; }
 }

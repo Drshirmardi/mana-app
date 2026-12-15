@@ -15,5 +15,7 @@ public class PaymentCheckoutResponse {
     public String getPaymentStatus() { return paymentStatus; }
     public String getCheckoutUrl() { return checkoutUrl; }
     public String getFailureReason() { return failureReason; }
+    @SerializedName("retry_requires_confirmation") private boolean retryRequiresConfirmation;
+    public boolean isRetryRequiresConfirmation() { return retryRequiresConfirmation; }
     public boolean isCancellationPending() { return cancellationPending; }
 }

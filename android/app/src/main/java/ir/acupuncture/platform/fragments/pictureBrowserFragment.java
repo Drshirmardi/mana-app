@@ -218,7 +218,7 @@ public class pictureBrowserFragment extends Fragment implements MyOnClickListene
         ImagesPagerAdapter imagesPagerAdapter = new ImagesPagerAdapter();
         this.pagingImages = imagesPagerAdapter;
         this.imagePager.setAdapter(imagesPagerAdapter);
-        this.imagePager.setOffscreenPageLimit(3);
+        this.imagePager.setOffscreenPageLimit(1);
         this.imagePager.setCurrentItem(this.position);
         this.back_gallery = (ImageView) view.findViewById(R.id.back_gallery);
         this.child_textView_viewpager = (TextView) view.findViewById(R.id.child_textView_viewpager);
@@ -258,15 +258,8 @@ public class pictureBrowserFragment extends Fragment implements MyOnClickListene
 
             @Override // androidx.viewpager.widget.ViewPager.OnPageChangeListener
             public void onPageSelected(int i) {
-                if (pictureBrowserFragment.this.previousSelected != -1) {
-                    pictureBrowserFragment.this.previousSelected = i;
-                    pictureBrowserFragment.this.indicatorRecycler.getAdapter().notifyDataSetChanged();
-                    pictureBrowserFragment.this.indicatorRecycler.scrollToPosition(i);
-                } else {
-                    pictureBrowserFragment.this.previousSelected = i;
-                    pictureBrowserFragment.this.indicatorRecycler.getAdapter().notifyDataSetChanged();
-                    pictureBrowserFragment.this.indicatorRecycler.scrollToPosition(i);
-                }
+                pictureBrowserFragment.this.previousSelected = i;
+                pictureBrowserFragment.this.indicatorRecycler.scrollToPosition(i);
             }
         });
         if (this.mainViewModel.GetLanguage_Slcted().equals("fa")) {
@@ -338,7 +331,10 @@ public class pictureBrowserFragment extends Fragment implements MyOnClickListene
 
         @Override // androidx.viewpager.widget.PagerAdapter
         public void destroyItem(ViewGroup viewGroup, int i, Object obj) {
-            ((ViewPager) viewGroup).removeView((View) obj);
+            View page = (View) obj;
+            View imageView = page.findViewById(R.id.image);
+            Glide.with(page).clear(imageView);
+            viewGroup.removeView(page);
         }
 
         @Override // androidx.viewpager.widget.PagerAdapter

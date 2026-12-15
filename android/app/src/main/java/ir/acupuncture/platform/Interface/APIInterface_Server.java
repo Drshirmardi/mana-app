@@ -27,6 +27,10 @@ public interface APIInterface_Server {
     @POST("billing/checkout")
     Call<PaymentCheckoutResponse> createCheckout(@Header("Idempotency-Key") String idempotencyKey);
 
+    @POST("billing/checkout")
+    Call<PaymentCheckoutResponse> createRetryCheckout(@Header("Idempotency-Key") String idempotencyKey,
+            @Header("X-Retry-Order-Id") String retryOrderId);
+
     @POST("billing/payment-status")
     Call<PaymentStatusResponse> getPaymentStatus(@retrofit2.http.Body PaymentStatusRequest request);
 
@@ -37,6 +41,9 @@ public interface APIInterface_Server {
 
     @POST("data/showAll")
     Observable<ResponseModel> GetAllData();
+
+    @POST("data/showAll")
+    Observable<ResponseModel> getCatalog(@retrofit2.http.Query("catalog") int catalog);
 
     @POST("category/showAll")
     Observable<List<Category>> Request_All_Category();

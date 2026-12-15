@@ -32,6 +32,12 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="www.mana-app.ir" android:path="/products/teb-soozani/billing/return"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="mana-acupuncture" android:host="payment" android:path="/return"/>
+            </intent-filter>
         </activity>
         <activity android:name="ir.acupuncture.platform.Activity.UserLogin.Validation_Activity" android:screenOrientation="portrait"/>
         <activity android:name="ir.acupuncture.platform.Activity.UserLogin.SkipLogin_Activity" android:noHistory="true" android:screenOrientation="portrait"/>

@@ -7,7 +7,7 @@ function publishContents() {
         success: function (data) {
             $('.alpha').css('display', 'none');
             if (data === '1') {
-                alert('تمام اطلاعات با موفقیت منتشر شدند');
+                alert('محتوا منتشر شد. نسخهٔ آماده برای برنامه در اجرای بعدی کرون ساخته می‌شود.');
                 location.reload(true);
             }
         },

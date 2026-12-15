@@ -201,6 +201,6 @@ public class DiverJent_Detail_Focus_Adapter extends RecyclerView.Adapter<DiverJe
         sectionListDataAdapter.setMyOnClickListener(this);
         recyclerView.setLayoutManager(new LinearLayoutManager(this.activity, 0, false));
         recyclerView.setAdapter(sectionListDataAdapter);
-        recyclerView.setNestedScrollingEnabled(true);
+        recyclerView.setNestedScrollingEnabled(false);
     }
 }

@@ -279,4 +279,10 @@ Use: %1$s"</string>
         <item quantity="one">Subscription active · %1$d day remaining</item>
         <item quantity="other">Subscription active · %1$d days remaining</item>
     </plurals>
+    <string name="subscription_retry">Try again</string>
+    <string name="subscription_retry_available">The previous payment is still being checked. If no money was deducted, you may try again.</string>
+    <string name="subscription_retry_confirmation">If money was deducted, do not pay again. If no money was deducted, you may start a new checkout. We will continue checking the previous payment.</string>
+    <string name="subscription_retry_confirm">No money was deducted — try again</string>
+    <string name="subscription_duplicate_review">A second payment for this subscription was confirmed. Your subscription is active; contact support for review of the additional payment.</string>
+    <string name="content_sync_error">Content download did not finish. Please try again.</string>
 </resources>

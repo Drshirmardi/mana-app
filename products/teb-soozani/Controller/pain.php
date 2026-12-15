@@ -54,8 +54,9 @@ class PainController
 //        }
 
         if ($type == null) {
-            $phone = authRequireApiToken();
-            if (authHasActivePlan($phone)) {
+            $phone = authRequestPhone();
+            $hasActivePlan = authPlanStatus($this->db->getConnection(), $phone) !== null;
+            if ($hasActivePlan) {
                 $response = authUnlockPremiumData($response);
             } else {
                 $category = $this->db->first('SELECT isPremium FROM Category WHERE id = :id', array('id' => $catId));

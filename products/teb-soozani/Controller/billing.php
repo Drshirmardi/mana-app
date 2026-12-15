@@ -66,6 +66,38 @@ class BillingController
             manaPaymentJsonResponse(400, array('status' => 'fail', 'message' => 'invalid checkout request'));
         }
         $requestKeyHash = hash('sha256', $requestKey);
+        // This header is sent only after the user confirms that no money was deducted.
+        $retryOrderId = $_SERVER['HTTP_X_RETRY_ORDER_ID'] ?? '';
+        if (!is_string($retryOrderId) || ($retryOrderId !== '' && !preg_match('/^[a-f0-9]{32}$/D', $retryOrderId))) {
+            manaPaymentJsonResponse(400, array('status' => 'fail', 'message' => 'invalid retry order'));
+        }
+        $retryPaymentId = null;
+        $retryEligible = false;
+        if ($retryOrderId !== '') {
+            try {
+                $lookup = authDatabase();
+                $stmt = $lookup->prepare('SELECT * FROM ManaPaymentOrders WHERE orderId = ? AND phone = ? LIMIT 1');
+                $stmt->bind_param('ss', $retryOrderId, $phone);
+                $stmt->execute();
+                $candidate = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+                $lookup->close();
+                if (!$candidate) {
+                    manaPaymentJsonResponse(404, array('status' => 'fail', 'message' => 'payment not found'));
+                }
+                $retryPaymentId = $candidate['gatewayPaymentId'];
+                if ($retryPaymentId !== null && $candidate['status'] === 'REQUIRES_RECONCILIATION') {
+                    // Do not hold database locks during a network call.
+                    $fresh = $this->refreshOrder($candidate);
+                    $retryEligible = ($fresh['body']['retry_requires_confirmation'] ?? false) === true;
+                }
+            } catch (Throwable $e) {
+                error_log('[Mana Billing] Retry lookup failed: ' . get_class($e));
+                manaPaymentJsonResponse(503, array('status' => 'fail', 'message' => 'service unavailable'));
+            }
+        }
+        $replacementFor = null;
+        $retryRootOrderId = null;
 
         try {
             $connection = authDatabase();
@@ -88,15 +120,59 @@ class BillingController
             $knownKey = (bool) $order;
             if (!$order) {
                 $stmt = $connection->prepare(
-                    "SELECT *
-                     FROM ManaPaymentOrders
-                     WHERE phone = ? AND status NOT IN ('PAID', 'FAILED')
-                     ORDER BY createdAt DESC LIMIT 1 FOR UPDATE"
+                    "SELECT o.*
+                     FROM ManaPaymentOrders o
+                     WHERE o.phone = ? AND o.status NOT IN ('PAID', 'FAILED')
+                       AND NOT EXISTS (SELECT 1 FROM ManaPaymentOrders nextOrder WHERE nextOrder.retryOfOrderId = o.orderId)
+                       AND NOT EXISTS (SELECT 1 FROM ManaPaymentOrders settled
+                           WHERE settled.phone = o.phone AND settled.status = 'PAID'
+                             AND (settled.orderId = COALESCE(o.retryRootOrderId, o.orderId)
+                               OR settled.retryRootOrderId = COALESCE(o.retryRootOrderId, o.orderId)))
+                     ORDER BY o.createdAt DESC, o.orderId DESC LIMIT 1 FOR UPDATE"
                 );
                 $stmt->bind_param('s', $phone);
                 $stmt->execute();
                 $order = $stmt->get_result()->fetch_assoc();
                 $stmt->close();
+            }
+
+            if (!$knownKey && $retryOrderId !== '') {
+                $stmt = $connection->prepare('SELECT * FROM ManaPaymentOrders WHERE orderId = ? AND phone = ? LIMIT 1 FOR UPDATE');
+                $stmt->bind_param('ss', $retryOrderId, $phone);
+                $stmt->execute();
+                $previous = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+                if (!$previous) {
+                    $connection->rollback();
+                    $connection->close();
+                    manaPaymentJsonResponse(404, array('status' => 'fail', 'message' => 'payment not found'));
+                }
+                $stmt = $connection->prepare('SELECT * FROM ManaPaymentOrders WHERE retryOfOrderId = ? AND phone = ? LIMIT 1 FOR UPDATE');
+                $stmt->bind_param('ss', $retryOrderId, $phone);
+                $stmt->execute();
+                $replacement = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if ($replacement) {
+                    // A second device or a lost response must reuse the same replacement.
+                    $order = $replacement;
+                } elseif (in_array($previous['status'], array('PAID', 'FAILED'), true)) {
+                    // The original has settled since the screen was displayed.
+                    $order = $previous;
+                } elseif ($order && $order['orderId'] === $retryOrderId && $retryEligible
+                    && $previous['status'] === 'REQUIRES_RECONCILIATION'
+                    && $retryPaymentId !== null && $previous['gatewayPaymentId'] === $retryPaymentId) {
+                    $retryRootOrderId = $previous['retryRootOrderId'] ?: $previous['orderId'];
+                    if ($this->retryGroupHasPaid($connection, $phone, $retryRootOrderId, $previous['orderId'])) {
+                        // An earlier attempt paid the same subscription intent.
+                        $order = $previous;
+                    } else {
+                        $replacementFor = $previous['orderId'];
+                        $order = null;
+                    }
+                } else {
+                    $order = $order ?: $previous;
+                }
             }
 
             if (!$order) {
@@ -126,19 +202,20 @@ class BillingController
                 $stmt = $connection->prepare(
                     "INSERT INTO ManaPaymentOrders
                         (orderId, reference, phone, planId, requestKey, amount, currency, durationDays,
-                         status, gatewayCreateBody, createdAt, updatedAt)
-                     VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())"
+                         status, gatewayCreateBody, retryOfOrderId, retryRootOrderId, createdAt, updatedAt)
+                     VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())"
                 );
                 $amountValue = (string) $amount;
-                $stmt->bind_param('ssssssiss', $orderId, $reference, $phone, $requestKeyHash, $amountValue,
-                    $currency, $durationDays, $status, $createBody);
+                $stmt->bind_param('ssssssissss', $orderId, $reference, $phone, $requestKeyHash, $amountValue,
+                    $currency, $durationDays, $status, $createBody, $replacementFor, $retryRootOrderId);
                 $stmt->execute();
                 $stmt->close();
                 $order = array(
                     'orderId' => $orderId, 'reference' => $reference, 'phone' => $phone, 'planId' => 1,
                     'requestKey' => $requestKeyHash, 'amount' => $amount, 'currency' => $currency,
                     'durationDays' => $durationDays, 'status' => $status, 'gatewayPaymentId' => null,
-                    'gatewayStatus' => null, 'gatewayCreateBody' => $createBody
+                    'gatewayStatus' => null, 'gatewayCreateBody' => $createBody,
+                    'retryOfOrderId' => $replacementFor, 'retryRootOrderId' => $retryRootOrderId
                 );
             }
             if (!$knownKey) {
@@ -338,6 +415,7 @@ class BillingController
         $status = $order['status'];
         $reason = $order['failureReason'] ?? null;
         $cancellationPending = false;
+        $retryRequiresConfirmation = false;
         $link = null;
         $code = 200;
         if (!in_array($status, array('PAID', 'FAILED'), true)) {
@@ -369,6 +447,7 @@ class BillingController
                     }
                     $cancellationPending = in_array($status, array('PENDING', 'REQUIRES_RECONCILIATION'), true)
                         && ($payment['cancellationPending'] ?? false) === true;
+                    $retryRequiresConfirmation = manaPaymentRetryRequiresConfirmation($payment, $status);
                     $canContinue = $payment['checkoutReady'] ?? in_array($payment['status'], array('PENDING', 'REDIRECT_READY'), true);
                     if (in_array($status, array('PENDING', 'REQUIRES_RECONCILIATION'), true)
                         && !$cancellationPending && $canContinue === true) {
@@ -386,11 +465,55 @@ class BillingController
                 }
             }
         }
+        // A paid attempt in the same intent must not lead to another checkout.
+        $intentFulfilled = false;
+        $duplicateReview = false;
+        try {
+            $connection = authDatabase();
+            if ($status !== 'PAID') {
+                $root = ($order['retryRootOrderId'] ?? null) ?: $order['orderId'];
+                $intentFulfilled = $this->retryGroupHasPaid($connection, $order['phone'], $root, $order['orderId'], false);
+                if ($intentFulfilled) {
+                    $link = null;
+                    $retryRequiresConfirmation = false;
+                }
+            } else {
+                $stmt = $connection->prepare('SELECT duplicateReviewAt FROM ManaPaymentOrders WHERE orderId = ? LIMIT 1');
+                $stmt->bind_param('s', $order['orderId']);
+                $stmt->execute();
+                $current = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+                $duplicateReview = !empty($current['duplicateReviewAt']);
+            }
+            $connection->close();
+        } catch (Throwable $e) {
+            $link = null;
+            $retryRequiresConfirmation = false; // Fail closed on lookup failure.
+            error_log('[Mana Billing] Retry intent lookup failed: ' . get_class($e));
+        }
         return array('code' => $code, 'link' => $link, 'body' => array(
             'status' => 'success', 'order_id' => $order['orderId'], 'payment_status' => $status,
             'failure_reason' => $status === 'FAILED' ? $reason : null,
-            'cancellation_pending' => $cancellationPending
+            'cancellation_pending' => $cancellationPending,
+            'retry_requires_confirmation' => $retryRequiresConfirmation,
+            'checkout_intent_fulfilled' => $intentFulfilled,
+            'duplicate_payment_review' => $duplicateReview
         ));
+    }
+
+    private function retryGroupHasPaid($connection, $phone, $rootOrderId, $excludeOrderId, $lock = true)
+    {
+        $stmt = $connection->prepare(
+            "SELECT orderId FROM ManaPaymentOrders
+             WHERE phone = ? AND status = 'PAID' AND orderId <> ?
+               AND (orderId = ? OR retryRootOrderId = ?)
+             LIMIT 1" . ($lock ? ' FOR UPDATE' : '')
+        );
+        $stmt->bind_param('ssss', $phone, $excludeOrderId, $rootOrderId, $rootOrderId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return (bool) $row;
     }
 
     private function failureReason($payment)
@@ -468,7 +591,7 @@ class BillingController
             }
 
             $stmt = $connection->prepare(
-                'SELECT orderId, phone, amount, currency, durationDays, status, gatewayPaymentId
+                'SELECT orderId, phone, amount, currency, durationDays, status, gatewayPaymentId, retryRootOrderId
                  FROM ManaPaymentOrders WHERE reference = ? LIMIT 1 FOR UPDATE'
             );
             $stmt->bind_param('s', $reference);
@@ -541,41 +664,50 @@ class BillingController
                 return false;
             }
 
-            $nowResult = $connection->query('SELECT UTC_TIMESTAMP() AS nowUtc')->fetch_assoc();
-            $now = new DateTimeImmutable($nowResult['nowUtc'], new DateTimeZone('UTC'));
-            $stmt = $connection->prepare(
-                'SELECT startsAt, expiresAt FROM AppEntitlements WHERE phone = ? LIMIT 1 FOR UPDATE'
-            );
+            // All attempts in a retry chain represent one subscription intent.
+            // If a second bank payment is confirmed, preserve it for refund/review
+            // without granting the same subscription twice.
             $phone = $order['phone'];
-            $stmt->bind_param('s', $phone);
-            $stmt->execute();
-            $entitlement = $stmt->get_result()->fetch_assoc();
-            $stmt->close();
+            $root = $order['retryRootOrderId'] ?: $order['orderId'];
+            $duplicatePaid = $this->retryGroupHasPaid($connection, $phone, $root, $order['orderId']);
+            if (!$duplicatePaid) {
+                $nowResult = $connection->query('SELECT UTC_TIMESTAMP() AS nowUtc')->fetch_assoc();
+                $now = new DateTimeImmutable($nowResult['nowUtc'], new DateTimeZone('UTC'));
+                $stmt = $connection->prepare(
+                    'SELECT startsAt, expiresAt FROM AppEntitlements WHERE phone = ? LIMIT 1 FOR UPDATE'
+                );
+                $phone = $order['phone'];
+                $stmt->bind_param('s', $phone);
+                $stmt->execute();
+                $entitlement = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
 
-            if ($entitlement && new DateTimeImmutable($entitlement['expiresAt'], new DateTimeZone('UTC')) > $now) {
-                $startsAt = $entitlement['startsAt'];
-                $base = new DateTimeImmutable($entitlement['expiresAt'], new DateTimeZone('UTC'));
-                if ($base < $now) $base = $now;
-            } else {
-                $startsAt = $now->format('Y-m-d H:i:s');
-                $base = $now;
+                if ($entitlement && new DateTimeImmutable($entitlement['expiresAt'], new DateTimeZone('UTC')) > $now) {
+                    $startsAt = $entitlement['startsAt'];
+                    $base = new DateTimeImmutable($entitlement['expiresAt'], new DateTimeZone('UTC'));
+                    if ($base < $now) $base = $now;
+                } else {
+                    $startsAt = $now->format('Y-m-d H:i:s');
+                    $base = $now;
+                }
+                $expiresAt = $base->add(new DateInterval('P' . (int) $order['durationDays'] . 'D'))
+                    ->format('Y-m-d H:i:s');
+                $updatedAt = $now->format('Y-m-d H:i:s');
+                if ($entitlement) {
+                    $stmt = $connection->prepare(
+                        'UPDATE AppEntitlements SET startsAt = ?, expiresAt = ?, updatedAt = ? WHERE phone = ?'
+                    );
+                    $stmt->bind_param('ssss', $startsAt, $expiresAt, $updatedAt, $phone);
+                } else {
+                    $stmt = $connection->prepare(
+                        'INSERT INTO AppEntitlements (phone, startsAt, expiresAt, updatedAt) VALUES (?, ?, ?, ?)'
+                    );
+                    $stmt->bind_param('ssss', $phone, $startsAt, $expiresAt, $updatedAt);
+                }
+                $stmt->execute();
+                $stmt->close();
+
             }
-            $expiresAt = $base->add(new DateInterval('P' . (int) $order['durationDays'] . 'D'))
-                ->format('Y-m-d H:i:s');
-            $updatedAt = $now->format('Y-m-d H:i:s');
-            if ($entitlement) {
-                $stmt = $connection->prepare(
-                    'UPDATE AppEntitlements SET startsAt = ?, expiresAt = ?, updatedAt = ? WHERE phone = ?'
-                );
-                $stmt->bind_param('ssss', $startsAt, $expiresAt, $updatedAt, $phone);
-            } else {
-                $stmt = $connection->prepare(
-                    'INSERT INTO AppEntitlements (phone, startsAt, expiresAt, updatedAt) VALUES (?, ?, ?, ?)'
-                );
-                $stmt->bind_param('ssss', $phone, $startsAt, $expiresAt, $updatedAt);
-            }
-            $stmt->execute();
-            $stmt->close();
 
             $amount = (string) $order['amount'];
             $status = 'PAID';
@@ -590,14 +722,19 @@ class BillingController
 
             $stmt = $connection->prepare(
                 "UPDATE ManaPaymentOrders SET gatewayPaymentId = ?, gatewayStatus = ?, status = 'PAID',
-                    updatedAt = UTC_TIMESTAMP(), verifiedAt = UTC_TIMESTAMP() WHERE orderId = ?"
+                    updatedAt = UTC_TIMESTAMP(), verifiedAt = UTC_TIMESTAMP(),
+                    duplicateReviewAt = CASE WHEN ? = 1 THEN UTC_TIMESTAMP() ELSE NULL END WHERE orderId = ?"
             );
-            $stmt->bind_param('sss', $paymentId, $gatewayStatus, $order['orderId']);
+            $duplicateFlag = $duplicatePaid ? 1 : 0;
+            $stmt->bind_param('ssis', $paymentId, $gatewayStatus, $duplicateFlag, $order['orderId']);
             $stmt->execute();
             $stmt->close();
             $this->markWebhookProcessed($connection, $event);
             $connection->commit();
             $connection->close();
+            if ($duplicatePaid) {
+                error_log('[Mana Billing] Duplicate paid retry requires refund review: ' . $order['orderId']);
+            }
             return 'PAID';
         } catch (Throwable $e) {
             if (isset($connection) && $connection instanceof mysqli) {

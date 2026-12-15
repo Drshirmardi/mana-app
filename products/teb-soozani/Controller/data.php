@@ -18,22 +18,45 @@ class DataController
         $this->db = Db::getInstance();
     }
 
+    public function assertPublishedContentMediaAvailable($content)
+    {
+        $ids = manaPublishedContentMediaIds($content);
+        if (count($ids) === 0) return;
+        $parameters = array();
+        $placeholders = array();
+        foreach ($ids as $index => $id) {
+            $key = 'asset_' . $index . '_';
+            $placeholders[] = ':' . $key;
+            $parameters[$key] = $id;
+        }
+        $sql = 'SELECT id, fileName FROM MediaAssets WHERE id IN ('
+            . implode(',', $placeholders) . ')';
+        $assets = $this->db->query($sql, $parameters);
+        global $config;
+        $privateDirectory = isset($config['media']['private_dir'])
+            ? $config['media']['private_dir'] : '';
+        manaValidatePublishedContentMedia($ids, $assets ?: array(), $privateDirectory);
+    }
+
     public function showAll()
     {
         require_once __DIR__ . '/../system/auth.php';
-        require_once './Controller/tang.php';
-        require_once './Controller/pain.php';
-        require_once './Controller/method.php';
+        require_once __DIR__ . '/../system/content_snapshot.php';
 
-        $response = array();
-        $methodController = new MethodController();
-        $catController = new TangController();
-        $painController = new PainController();
-
-//        $response['category'] = $catController->returnAll();
-//        $response['pains'] = $painController->returnAll();
-
-        $response['methods'] = $methodController->getAllForClient();
+        $phone = authRequestPhone();
+        $hasActivePlan = authPlanStatus($this->db->getConnection(), $phone) !== null;
+        $snapshot = manaReadPublishedContentSnapshot();
+        $response = $snapshot !== null
+            ? $snapshot['content']
+            : $this->buildPublishedContentSnapshot();
+        if (isset($_GET['catalog']) && $_GET['catalog'] === '1') {
+            foreach ($response['methods'] as &$method) {
+                $method['isPremium'] = 1;
+            }
+            unset($method);
+            $this->sendContent(authStripLegacyPurchaseFields(authRedactPremiumData($response)));
+            return;
+        }
         for ($i = 0; $i < count($response['methods']); $i++) {
             $item = $response['methods'][$i];
 
@@ -60,12 +83,112 @@ class DataController
             }
         }
 
-        $phone = authRequireApiToken();
-        $response = authHasActivePlan($phone)
+        $response = $hasActivePlan ? authUnlockPremiumData($response) : authRedactPremiumData($response);
+        if ($hasActivePlan) {
+            $response['content_version'] = $snapshot !== null
+                ? $snapshot['content_version']
+                : manaContentVersion($response);
+        }
+        $this->sendContent(authStripLegacyPurchaseFields($response));
+    }
+
+    /** Build the public catalog tree once for the scheduled content snapshot. */
+    public function buildPublishedContentSnapshot()
+    {
+        require_once './Controller/method.php';
+        $methodController = new MethodController();
+        $response = array('methods' => $methodController->getAllForClient());
+        for ($i = 0; $i < count($response['methods']); $i++) {
+            switch ((int) $response['methods'][$i]['id']) {
+                case 1:
+                    $response['methods'][$i]['tangCats'] = $this->getTangData();
+                    break;
+                case 2:
+                    $response['methods'][$i]['psychotypeCats'] = $this->getPsychotype();
+                    break;
+                case 3:
+                    $response['methods'][$i]['diverjentPains'] = $this->getDiverjentData();
+                    break;
+                case 4:
+                    $response['methods'][$i]['shortcutExtraPains'] = $this->getShortcutData();
+                    break;
+                case 5:
+                    $response['methods'][$i]['disharmonyPains'] = $this->getDisharmonyData();
+                    break;
+            }
+        }
+        return authStripLegacyPurchaseFields($response);
+    }
+
+    private function sendContent($response)
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        $json = json_encode($response, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false) {
+            http_response_code(500);
+            error_log('Mana content JSON encoding failed: ' . json_last_error_msg());
+            echo '{"status":"fail"}';
+            return;
+        }
+        echo $json;
+    }
+
+    public function showMethod($params)
+    {
+        require_once __DIR__ . '/../system/auth.php';
+        require_once './Controller/method.php';
+
+        authRequestPhone();
+        $methodId = isset($params[0]) ? filter_var($params[0], FILTER_VALIDATE_INT) : false;
+        if ($methodId === false || $methodId < 1 || $methodId > 5) {
+            http_response_code(404);
+            customEcho(array('status' => 'fail', 'message' => 'content not found'));
+            return;
+        }
+
+        $methodController = new MethodController();
+        $method = null;
+        foreach ($methodController->getAllForClient() as $item) {
+            if ((int) $item['id'] === $methodId) {
+                $method = $item;
+                break;
+            }
+        }
+        if ($method === null) {
+            http_response_code(404);
+            customEcho(array('status' => 'fail', 'message' => 'content not found'));
+            return;
+        }
+
+        switch ($methodId) {
+            case 1:
+                $method['tangCats'] = $this->getTangData();
+                break;
+            case 2:
+                $method['psychotypeCats'] = $this->getPsychotype();
+                break;
+            case 3:
+                $method['diverjentPains'] = $this->getDiverjentData();
+                break;
+            case 4:
+                $method['shortcutExtraPains'] = $this->getShortcutData();
+                break;
+            case 5:
+                $method['disharmonyPains'] = $this->getDisharmonyData();
+                break;
+        }
+
+        $response = array('methods' => array($method));
+        $phone = authRequestPhone();
+        // Reuse the connection already used to assemble this section. Home
+        // refreshes five sections independently, so an extra connection per
+        // section adds avoidable load to the shared PHP/MySQL host.
+        $hasActivePlan = authPlanStatus($this->db->getConnection(), $phone) !== null;
+        $response = $hasActivePlan
             ? authUnlockPremiumData($response)
             : authRedactPremiumData($response);
         $response = authStripLegacyPurchaseFields($response);
-
         customEcho($response);
     }
 
@@ -108,29 +231,27 @@ class DataController
 
     private function getTangData()
     {
-        //find tang categories
-        $sql = "SELECT * FROM `Category` WHERE `isPublish` LIKE 1";
+        $sql = "SELECT * FROM `Category` WHERE `isPublish` LIKE 1 ORDER BY `id`";
         $tangCats = $this->db->query($sql, array());
+        $pains = $this->queryPublishedByValues(
+            'Pain',
+            'catId',
+            array_column($tangCats, 'id')
+        );
 
-        //find pains of each category
-        for ($i = 0; $i < count($tangCats); $i++) {
-            $item = $tangCats[$i];
+        $painsByCategory = array();
+        foreach ($pains as $pain) {
+            $painsByCategory[(string) $pain['catId']][] = $pain;
+        }
 
-            $sql = "SELECT * FROM `Pain` WHERE `catId` LIKE :catId AND `isPublish` LIKE 1";
-            $data = array("catId" => $item['id']);
-
-            $pains = $this->db->query($sql, $data);
-
-            for ($j = 0; $j < count($pains); $j++) {
-                $pains[$j]['treatment'] = json_decode($pains[$j]['treatment'], true);
-
-                $treatments = $pains[$j]['treatment'];
-                for ($k = 0; $k < count($treatments); $k++) {
-                    $pains[$j]['treatment'][$k]['imageUrls'] = json_decode($treatments[$k]['imageUrls']);
-                }
-
+        foreach ($tangCats as $i => $category) {
+            $categoryPains = isset($painsByCategory[(string) $category['id']])
+                ? $painsByCategory[(string) $category['id']]
+                : array();
+            foreach ($categoryPains as $j => $pain) {
+                $categoryPains[$j]['treatment'] = $this->decodeTreatmentList($pain['treatment']);
             }
-            $tangCats[$i]['tangPains'] = $pains;
+            $tangCats[$i]['tangPains'] = $categoryPains;
         }
 //        for ($i = 0; $i < count($tangCats); $i++) {
 //            $item = $tangCats[$i];
@@ -152,37 +273,33 @@ class DataController
 
     private function getPsychotype()
     {
-        //find psychotype categories
-        $sql = "SELECT * FROM `Psychotype` WHERE `isPublish` LIKE 1";
+        $sql = "SELECT * FROM `Psychotype` WHERE `isPublish` LIKE 1 ORDER BY `id`";
         $psychoTypes = $this->db->query($sql, array());
+        $pains = $this->queryPublishedByValues(
+            'PsychoPains',
+            'pId',
+            array_column($psychoTypes, 'id')
+        );
+        $painsByType = array();
+        foreach ($pains as $pain) {
+            $painsByType[(string) $pain['pId']][] = $pain;
+        }
 
-        //find pains of each category
-        for ($i = 0; $i < count($psychoTypes); $i++) {
-            $item = $psychoTypes[$i];
+        foreach ($psychoTypes as $i => $type) {
+            $psychoTypes[$i]['subjectiveFa'] = json_decode($type['subjectiveFa'], true);
+            $psychoTypes[$i]['subjectiveEn'] = json_decode($type['subjectiveEn'], true);
+            $psychoTypes[$i]['objectiveFa'] = json_decode($type['objectiveFa'], true);
+            $psychoTypes[$i]['objectiveEn'] = json_decode($type['objectiveEn'], true);
 
-            $psychoTypes[$i]['subjectiveFa'] = json_decode($psychoTypes[$i]['subjectiveFa'], true);
-            $psychoTypes[$i]['subjectiveEn'] = json_decode($psychoTypes[$i]['subjectiveEn'], true);
-            $psychoTypes[$i]['objectiveFa'] = json_decode($psychoTypes[$i]['objectiveFa'], true);
-            $psychoTypes[$i]['objectiveEn'] = json_decode($psychoTypes[$i]['objectiveEn'], true);
-
-            $sql = "SELECT * FROM `PsychoPains` WHERE `pId` LIKE :pId AND `isPublish` LIKE 1";
-            $data = array("pId" => $item['id']);
-
-            $pains = $this->db->query($sql, $data);
-
-            for ($j = 0; $j < count($pains); $j++) {
-                $pains[$j]['signsFa'] = json_decode($pains[$j]['signsFa'], true);
-                $pains[$j]['signsEn'] = json_decode($pains[$j]['signsEn'], true);
-                $pains[$j]['treatment'] = json_decode($pains[$j]['treatment'], true);
-
-                $treatments = $pains[$j]['treatment'];
-                for ($k = 0; $k < count($treatments); $k++) {
-                    $pains[$j]['treatment'][$k]['imageUrls'] = json_decode($treatments[$k]['imageUrls']);
-                }
-
-
+            $typePains = isset($painsByType[(string) $type['id']])
+                ? $painsByType[(string) $type['id']]
+                : array();
+            foreach ($typePains as $j => $pain) {
+                $typePains[$j]['signsFa'] = json_decode($pain['signsFa'], true);
+                $typePains[$j]['signsEn'] = json_decode($pain['signsEn'], true);
+                $typePains[$j]['treatment'] = $this->decodeTreatmentList($pain['treatment']);
             }
-            $psychoTypes[$i]['psychoPains'] = $pains;
+            $psychoTypes[$i]['psychoPains'] = $typePains;
         }
 
         return $psychoTypes;
@@ -190,47 +307,28 @@ class DataController
 
     private function getDiverjentData()
     {
-        //find diverjent pains
-        $sql = "SELECT * FROM `DiverjentPains` WHERE `isPublish` LIKE 1";
+        $sql = "SELECT * FROM `DiverjentPains` WHERE `isPublish` LIKE 1 ORDER BY `id`";
         $diverjentPains = $this->db->query($sql, array());
+        $details = $this->queryPublishedByValues(
+            'Diverjent',
+            'name',
+            array_column($diverjentPains, 'diverjentId')
+        );
+        $detailsByName = array();
+        foreach ($details as $detail) {
+            $key = (string) $detail['name'];
+            if (!isset($detailsByName[$key])) $detailsByName[$key] = $detail;
+        }
 
-        //find pains of each category
-        for ($i = 0; $i < count($diverjentPains); $i++) {
-            $item = $diverjentPains[$i];
-
-            $sql = "SELECT * FROM `Diverjent` WHERE `name` LIKE :diverjnetName AND `isPublish` LIKE 1";
-            $data = array("diverjnetName" => $item['diverjentId']);
-            $diverjentDetails = $this->db->first($sql, $data);
-
-            $diverjentDetails['accessPoint'] = json_decode($diverjentDetails['accessPoint']);
-            $diverjentDetails['focusPoint'] = json_decode($diverjentDetails['focusPoint']);
-            $diverjentDetails['returnPoint'] = json_decode($diverjentDetails['returnPoint']);
-
-            if (count($diverjentDetails['accessPoint']) > 0) {
-                for ($j = 0; $j < count($diverjentDetails['accessPoint']); $j++) {
-                    $treatment = json_decode(json_encode($diverjentDetails['accessPoint'][$j]), true);
-
-                    $diverjentDetails['accessPoint'][$j] = json_decode(json_encode($diverjentDetails['accessPoint'][$j]), true);
-                    $diverjentDetails['accessPoint'][$j]['imageUrls'] = json_decode($treatment['imageUrls'], true);
-                }
+        foreach ($diverjentPains as $i => $item) {
+            $key = (string) $item['diverjentId'];
+            if (!isset($detailsByName[$key])) {
+                $diverjentPains[$i]['diverjentDetails'] = null;
+                continue;
             }
-
-            if (count($diverjentDetails['returnPoint']) > 0) {
-                for ($j = 0; $j < count($diverjentDetails['returnPoint']); $j++) {
-                    $treatment = json_decode(json_encode($diverjentDetails['returnPoint'][$j]), true);
-
-                    $diverjentDetails['returnPoint'][$j] = json_decode(json_encode($diverjentDetails['returnPoint'][$j]), true);
-                    $diverjentDetails['returnPoint'][$j]['imageUrls'] = json_decode($treatment['imageUrls'], true);
-                }
-            }
-
-            if (count($diverjentDetails['focusPoint']) > 0) {
-                for ($j = 0; $j < count($diverjentDetails['focusPoint']); $j++) {
-                    $treatment = json_decode(json_encode($diverjentDetails['focusPoint'][$j]), true);
-
-                    $diverjentDetails['focusPoint'][$j] = json_decode(json_encode($diverjentDetails['focusPoint'][$j]), true);
-                    $diverjentDetails['focusPoint'][$j]['imageUrls'] = json_decode($treatment['imageUrls'], true);
-                }
+            $diverjentDetails = $detailsByName[$key];
+            foreach (array('accessPoint', 'focusPoint', 'returnPoint') as $field) {
+                $diverjentDetails[$field] = $this->decodeTreatmentList($diverjentDetails[$field]);
             }
 
             $diverjentPains[$i]['diverjentDetails'] = $diverjentDetails;
@@ -240,43 +338,35 @@ class DataController
 
     private function getShortcutData()
     {
-        //find shortcut pains
-        $sql = "SELECT * FROM `ShortcutPains` WHERE `isPublish` LIKE 1";
+        $sql = "SELECT * FROM `ShortcutPains` WHERE `isPublish` LIKE 1 ORDER BY `id`";
         $shortcutPains = $this->db->query($sql, array());
+        $details = $this->queryPublishedByValues(
+            'ShortcutExtra',
+            'id',
+            array_column($shortcutPains, 'sId')
+        );
+        $detailsById = array();
+        foreach ($details as $detail) {
+            $key = (string) $detail['id'];
+            if (!isset($detailsById[$key])) $detailsById[$key] = $detail;
+        }
 
-        //find pains of each category
-        for ($i = 0; $i < count($shortcutPains); $i++) {
-            $item = $shortcutPains[$i];
-
-            $sql = "SELECT * FROM `ShortcutExtra` WHERE `id` LIKE :sId AND `isPublish` LIKE 1";
-            $data = array("sId" => $item['sId']);
-            $shortcutDetails = $this->db->first($sql, $data);
-
-            $shortcutDetails['masterPoint'] = json_decode($shortcutDetails['masterPoint'], true);
-            $shortcutDetails['copplePoint'] = json_decode($shortcutDetails['copplePoint'], true);
-            $shortcutDetails['activing'] = json_decode($shortcutDetails['activing'], true);
-            $shortcutDetails['attachmentPoint'] = json_decode($shortcutDetails['attachmentPoint']);
-
-            if (count(json_decode($shortcutDetails['masterPoint']['imageUrls'])) > 0) {
-                $shortcutDetails['masterPoint']['imageUrls'] = json_decode($shortcutDetails['masterPoint']['imageUrls'], true);
+        foreach ($shortcutPains as $i => $item) {
+            $key = (string) $item['sId'];
+            if (!isset($detailsById[$key])) {
+                $shortcutPains[$i]['shortcutDetails'] = null;
+                continue;
             }
+            $shortcutDetails = $detailsById[$key];
 
-            if (count(json_decode($shortcutDetails['copplePoint']['imageUrls'])) > 0) {
-                $shortcutDetails['copplePoint']['imageUrls'] = json_decode($shortcutDetails['copplePoint']['imageUrls'], true);
-            }
-
-            if (count(json_decode($shortcutDetails['activing']['imageUrls'])) > 0) {
-                $shortcutDetails['activing']['imageUrls'] = json_decode($shortcutDetails['activing']['imageUrls'], true);
-            }
-
-            if (count($shortcutDetails['attachmentPoint']) > 0) {
-                for ($j = 0; $j < count($shortcutDetails['attachmentPoint']); $j++) {
-                    $treatment = json_decode(json_encode($shortcutDetails['attachmentPoint'][$j]), true);
-
-                    $shortcutDetails['attachmentPoint'][$j] = json_decode(json_encode($shortcutDetails['attachmentPoint'][$j]), true);
-                    $shortcutDetails['attachmentPoint'][$j]['imageUrls'] = json_decode($treatment['imageUrls'], true);
+            foreach (array('masterPoint', 'copplePoint', 'activing') as $field) {
+                $point = json_decode($shortcutDetails[$field] ?? '', true);
+                if (is_array($point)) {
+                    $point['imageUrls'] = $this->decodeImageUrls($point['imageUrls'] ?? null);
                 }
+                $shortcutDetails[$field] = is_array($point) ? $point : null;
             }
+            $shortcutDetails['attachmentPoint'] = $this->decodeTreatmentList($shortcutDetails['attachmentPoint']);
 
             $shortcutPains[$i]['shortcutDetails'] = $shortcutDetails;
         }
@@ -286,7 +376,7 @@ class DataController
     private function getDisharmonyData()
     {
         //find pains
-        $sql = "SELECT * FROM `Disharmony` WHERE `isPublish` LIKE 1";
+        $sql = "SELECT * FROM `Disharmony` WHERE `isPublish` LIKE 1 ORDER BY `id`";
         $disharmonies = $this->db->query($sql, array());
 
         for ($i = 0; $i < count($disharmonies); $i++) {
@@ -297,15 +387,52 @@ class DataController
             $disharmonies[$i]['specificSignsFa'] = json_decode($item['specificSignsFa'], true);
             $disharmonies[$i]['specificSignsEn'] = json_decode($item['specificSignsEn'], true);
 
-            $disharmonies[$i]['treatment'] = json_decode($disharmonies[$i]['treatment'], true);
-            for ($j = 0; $j < count(json_decode($item['treatment'], true)); $j++) {
-                $images = json_decode($item['treatment'], true)[$j]['imageUrls'];
-
-                $images = json_decode($images, true);
-                $disharmonies[$i]['treatment'][$j]['imageUrls'] = $images;
-            }
+            $disharmonies[$i]['treatment'] = $this->decodeTreatmentList($item['treatment']);
         }
 
         return $disharmonies;
+    }
+
+    private function decodeTreatmentList($value)
+    {
+        $items = is_string($value) ? json_decode($value, true) : $value;
+        $result = array();
+        foreach (is_array($items) ? $items : array() as $item) {
+            if (!is_array($item)) continue;
+            $item['imageUrls'] = $this->decodeImageUrls($item['imageUrls'] ?? null);
+            $result[] = $item;
+        }
+        return $result;
+    }
+
+    private function decodeImageUrls($value)
+    {
+        $urls = is_string($value) ? json_decode($value, true) : $value;
+        return is_array($urls) ? array_values(array_filter($urls, 'is_string')) : array();
+    }
+
+    /**
+     * Fetches related rows in one query instead of issuing one query per item.
+     * Table and column names are supplied only by the fixed call sites above;
+     * values still pass through the database wrapper's escaping.
+     */
+    private function queryPublishedByValues($table, $column, $values)
+    {
+        $values = array_values(array_unique(array_filter($values, function ($value) {
+            return $value !== null && $value !== '';
+        }), SORT_REGULAR));
+        if (count($values) === 0) return array();
+
+        $parameters = array();
+        $placeholders = array();
+        foreach ($values as $index => $value) {
+            $name = sprintf('relatedValue%06d', $index);
+            $placeholders[] = ':' . $name;
+            $parameters[$name] = $value;
+        }
+
+        $sql = 'SELECT * FROM `' . $table . '` WHERE `' . $column . '` IN ('
+            . implode(', ', $placeholders) . ') AND `isPublish` LIKE 1 ORDER BY `id`';
+        return $this->db->query($sql, $parameters);
     }
 }

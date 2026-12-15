@@ -12,32 +12,43 @@ class MediaController
         }
 
         $isAdmin = !empty($_SESSION['isLoggedIn']);
-        if (!$isAdmin) {
-            $phone = authRequireApiToken();
-            if (!authHasActivePlan($phone)) {
-                $connection = authDatabase();
-                $iconReference = '%/media/serve/' . $id;
-                $stmt = $connection->prepare(
-                    'SELECT 1 FROM Method WHERE isPublish = 1 AND icon LIKE ? LIMIT 1'
-                );
-                $stmt->bind_param('s', $iconReference);
-                $stmt->execute();
-                $isPublishedMethodIcon = $stmt->get_result()->fetch_row() !== null;
-                $stmt->close();
-                $connection->close();
-                if (!$isPublishedMethodIcon) {
-                    http_response_code(403);
-                    exit();
-                }
-            }
-        }
-
+        $phone = $isAdmin ? null : authRequestPhone();
         $connection = authDatabase();
-        $stmt = $connection->prepare('SELECT fileName, mimeType FROM MediaAssets WHERE id = ? LIMIT 1');
-        $stmt->bind_param('s', $id);
+        $hasActivePlan = false;
+        if ($isAdmin) {
+            $stmt = $connection->prepare('SELECT fileName, mimeType FROM MediaAssets WHERE id = ? LIMIT 1');
+            $stmt->bind_param('s', $id);
+        } else {
+            $stmt = $connection->prepare(
+                'SELECT m.fileName, m.mimeType,
+                        CASE WHEN e.phone IS NULL THEN 0 ELSE 1 END AS hasActivePlan
+                 FROM MediaAssets m
+                 LEFT JOIN AppEntitlements e
+                   ON e.phone = ? AND e.startsAt <= UTC_TIMESTAMP() AND e.expiresAt > UTC_TIMESTAMP()
+                 WHERE m.id = ? LIMIT 1'
+            );
+            $stmt->bind_param('ss', $phone, $id);
+        }
         $stmt->execute();
         $asset = $stmt->get_result()->fetch_assoc();
         $stmt->close();
+        if (!$isAdmin && $asset) $hasActivePlan = (int) $asset['hasActivePlan'] === 1;
+
+        if (!$isAdmin && !$hasActivePlan) {
+            $iconReference = '%/media/serve/' . $id;
+            $stmt = $connection->prepare(
+                'SELECT 1 FROM Method WHERE isPublish = 1 AND icon LIKE ? LIMIT 1'
+            );
+            $stmt->bind_param('s', $iconReference);
+            $stmt->execute();
+            $isPublishedMethodIcon = $stmt->get_result()->fetch_row() !== null;
+            $stmt->close();
+            if (!$isPublishedMethodIcon) {
+                $connection->close();
+                http_response_code(403);
+                exit();
+            }
+        }
         $connection->close();
         if (!$asset || !preg_match('/^[a-f0-9]{32}\.(jpg|png)$/D', $asset['fileName'])) {
             http_response_code(404);

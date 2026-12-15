@@ -50,6 +50,7 @@ class AdminController
 
     public function publishContents()
     {
+        require_once __DIR__ . '/../system/content_snapshot.php';
         $sql = "UPDATE `Category` SET `isPublish`='1' WHERE 1";
         $this->db->update($sql, array());
 
@@ -131,6 +132,12 @@ class AdminController
             exit();
         }
 
+        if (!manaMarkContentSnapshotPending()) {
+            error_log('[Mana Content] Published data but could not queue snapshot rebuild');
+            http_response_code(500);
+            echo '0';
+            return;
+        }
         echo '1';
     }
 }

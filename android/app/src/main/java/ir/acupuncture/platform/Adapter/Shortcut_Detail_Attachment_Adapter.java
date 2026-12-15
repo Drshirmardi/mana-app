@@ -149,7 +149,7 @@ public class Shortcut_Detail_Attachment_Adapter extends RecyclerView.Adapter imp
         sectionListDataAdapter.setMyOnClickListener(this);
         recyclerView.setLayoutManager(new LinearLayoutManager(this.activity, 0, false));
         recyclerView.setAdapter(sectionListDataAdapter);
-        recyclerView.setNestedScrollingEnabled(true);
+        recyclerView.setNestedScrollingEnabled(false);
     }
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter

@@ -135,7 +135,7 @@ public class DetailRecycler_Adapter extends RecyclerView.Adapter implements MyOn
         sectionListDataAdapter.setMyOnClickListener(this);
         normalViewHolder.rv_child.setLayoutManager(new LinearLayoutManager(this.activity, 0, false));
         normalViewHolder.rv_child.setAdapter(sectionListDataAdapter);
-        normalViewHolder.rv_child.setNestedScrollingEnabled(true);
+        normalViewHolder.rv_child.setNestedScrollingEnabled(false);
     }
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter

@@ -24,7 +24,9 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ir.acupuncture.platform.Interface.APIInterface_Server;
+import ir.acupuncture.platform.Activity.Splash_Activity;
 import ir.acupuncture.platform.Model.Force.ForceUpdate;
+import ir.acupuncture.platform.Model.Login.PlanAccess;
 import ir.acupuncture.platform.ViewModel.MainViewModel;
 import ir.acupuncture.platform.database.DBHelper;
 import ir.acupuncture.platform.fragments.BookmarkFragment;
@@ -96,6 +98,11 @@ public class MainActivity extends AppCompatActivity {
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        if (Splash_Activity.requiresOnlineRevalidation(this)) {
+            startActivity(new Intent(this, Splash_Activity.class));
+            finish();
+            return;
+        }
         setContentView(ir.persiscode.subscribebazaar.R.layout.activity_main);
         AppCompatDelegate.setDefaultNightMode(1);
         this.mainViewModel = (MainViewModel) ViewModelProviders.of(this).get(MainViewModel.class);
@@ -110,6 +117,46 @@ public class MainActivity extends AppCompatActivity {
         this.mainViewModel.Save_FisrtRun(this, "1");
         checkVersion();
         openFragment(FirstFragment.newInstance("", ""));
+        refreshCachedContentVersion();
+    }
+
+    private void refreshCachedContentVersion() {
+        if (!Netconnection.isOnline(this) || !Splash_Activity.hasOfflineContent(this)) return;
+        ir.acupuncture.platform.util.SubscriptionAccess.enqueueAccessStatus(
+                this, apiInterface, new Callback<PlanAccess>() {
+            @Override public void onFailure(Call<PlanAccess> call, Throwable error) { }
+
+            @Override public void onResponse(Call<PlanAccess> call, Response<PlanAccess> response) {
+                if (isFinishing()) return;
+                if (response.code() == 401) {
+                    openContentRefresh();
+                    return;
+                }
+                if (!response.isSuccessful() || response.body() == null) return;
+                PlanAccess access = response.body();
+                if (!"success".equals(access.getStatus())) return;
+                if (access.isActive()) {
+                    ir.acupuncture.platform.util.SubscriptionAccess.save(
+                            MainActivity.this, access.getStartsAt(), access.getExpiresAt(), access.getServerNow());
+                    String savedVersion = getSharedPreferences("prefs", MODE_PRIVATE)
+                            .getString("offline_content_version_v1", "");
+                    String serverVersion = access.getContentVersion();
+                    if (serverVersion != null && !serverVersion.isEmpty() && !serverVersion.equals(savedVersion)) {
+                        openContentRefresh();
+                    }
+                } else {
+                    openContentRefresh();
+                }
+            }
+        });
+    }
+
+    private void openContentRefresh() {
+        if (isFinishing()) return;
+        Intent intent = new Intent(this, ir.acupuncture.platform.Activity.Splash_Activity.class);
+        intent.putExtra("force_content_refresh", true);
+        startActivity(intent);
+        finish();
     }
 
     public void checkVersion() {
@@ -167,6 +214,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         isForce = false;
         super.onResume();
+        SharedPreferences localPrefs = getSharedPreferences("prefs", MODE_PRIVATE);
+        if (localPrefs.getBoolean("offline_access_recheck_required", false)) {
+            localPrefs.edit().remove("offline_access_recheck_required").apply();
+            openContentRefresh();
+            return;
+        }
+        if (ir.acupuncture.platform.util.SubscriptionAccess.getRemainingDays(this) == 0) {
+            startActivity(new Intent(this, ir.acupuncture.platform.Activity.Splash_Activity.class));
+            finish();
+        }
     }
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity

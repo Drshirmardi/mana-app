@@ -135,7 +135,7 @@ public class Psycho_Pain_Detail_Adapter extends RecyclerView.Adapter implements 
         sectionListData_PsychoAdapter.setMyOnClickListener(this);
         normalViewHolder.rv_child.setLayoutManager(new LinearLayoutManager(this.activity, 0, false));
         normalViewHolder.rv_child.setAdapter(sectionListData_PsychoAdapter);
-        normalViewHolder.rv_child.setNestedScrollingEnabled(true);
+        normalViewHolder.rv_child.setNestedScrollingEnabled(false);
     }
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter

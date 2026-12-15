@@ -8,6 +8,7 @@ public class PlanAccess {
     @SerializedName("expires_at") private String expiresAt;
     @SerializedName("starts_at") private String startsAt;
     @SerializedName("server_now") private String serverNow;
+    @SerializedName("content_version") private String contentVersion;
     @SerializedName("plan") private Plan plan;
 
     public String getStatus() { return status; }
@@ -15,6 +16,7 @@ public class PlanAccess {
     public String getExpiresAt() { return expiresAt; }
     public String getStartsAt() { return startsAt; }
     public String getServerNow() { return serverNow; }
+    public String getContentVersion() { return contentVersion; }
     public Plan getPlan() { return plan; }
 
     public static class Plan {

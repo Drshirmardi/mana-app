@@ -1,0 +1,21 @@
+name: Mana payment retry checks
+on:
+  pull_request:
+    paths:
+      - 'products/teb-soozani/Controller/billing.php'
+      - 'products/teb-soozani/system/payment_gateway.php'
+      - 'products/teb-soozani/tools/test_checkout_retry.php'
+      - 'products/teb-soozani/migrations/20261215_checkout_retry.sql'
+      - '.github/workflows/payment-retry-check.yml'
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          php -l products/teb-soozani/Controller/billing.php
+          php -l products/teb-soozani/system/payment_gateway.php
+          php -l products/teb-soozani/tools/test_checkout_retry.php
+          php products/teb-soozani/tools/test_checkout_retry.php

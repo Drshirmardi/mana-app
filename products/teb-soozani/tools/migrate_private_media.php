@@ -11,14 +11,24 @@ $apply = in_array('--apply', $argv, true);
 $sourceRoot = realpath(__DIR__ . '/../upload');
 $documentRoot = isset($config['media']['document_root']) ? realpath($config['media']['document_root']) : false;
 $privateRoot = isset($config['media']['private_dir']) ? $config['media']['private_dir'] : '';
-if (!$sourceRoot || !$documentRoot || $privateRoot === '') {
-    fwrite(STDERR, "Configure the website document root, private media directory, and existing upload directory first.\n");
+if (!$sourceRoot) {
+    fwrite(STDERR, "The existing upload directory is required for the media migration.\n");
+    exit(1);
+}
+if ($apply && (!$documentRoot || $privateRoot === '')) {
+    fwrite(STDERR, "Configure the website document root and private media directory before applying the migration.\n");
     exit(1);
 }
 
 // PHP 7.4 does not throw on failed MySQLi writes by default.
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-$db = authDatabase();
+try {
+    $db = authDatabase();
+} catch (Throwable $e) {
+    error_log('[Mana Media Migration] Database connection failed: ' . get_class($e));
+    fwrite(STDERR, "Could not connect to the configured database; no changes were made.\n");
+    exit(1);
+}
 $dbName = $db->real_escape_string($config['db']['db']);
 $columns = $db->query("SELECT c.TABLE_NAME, c.COLUMN_NAME, t.ENGINE FROM information_schema.COLUMNS c
     JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME

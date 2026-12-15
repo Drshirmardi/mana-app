@@ -381,7 +381,7 @@ public class DBHelper extends SQLiteOpenHelper {
         contentValues.put("sku", legacyPurchaseValue(diverjentDetails.getSku()));
         contentValues.put(FirebaseAnalytics.Param.PRICE, legacyPurchaseValue(diverjentDetails.getPrice()));
         contentValues.put("ispublish", diverjentDetails.getIsPublish());
-        writableDatabase.insert(TABLE_DIVERJENT, null, contentValues);
+        insertContentRow(writableDatabase, TABLE_DIVERJENT, contentValues);
     }
 
     public void AddDisharmony(List<DisharmonyPain> list) {
@@ -407,7 +407,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(this.KEY_Disharmony_price, legacyPurchaseValue(list.get(i).getPrice()));
             contentValues.put(this.KEY_Disharmony_sku, legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put(this.KEY_Disharmony_isPublish, list.get(i).getIsPublish());
-            writableDatabase.insert(TABLE_DISHARMONY, null, contentValues);
+            insertContentRow(writableDatabase, TABLE_DISHARMONY, contentValues);
         }
     }
 
@@ -435,7 +435,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(this.KEY_ShortcutExtra_Pain_sku, legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put(this.KEY_ShortcutExtra_Pain_isPublish, list.get(i).getIsPublish());
             contentValues.put(this.KEY_ShortcutExtra_Pain_detail, json);
-            writableDatabase.insert(TABLE_ShortcutExtraPain, null, contentValues);
+            insertContentRow(writableDatabase, TABLE_ShortcutExtraPain, contentValues);
         }
     }
 
@@ -459,7 +459,7 @@ public class DBHelper extends SQLiteOpenHelper {
         contentValues.put(this.KEY_ShortcutExtra_price, legacyPurchaseValue(shortcutDetails.getPrice()));
         contentValues.put(this.KEY_ShortcutExtra_sku, legacyPurchaseValue(shortcutDetails.getSku()));
         contentValues.put(this.KEY_ShortcutExtra_isPublish, shortcutDetails.getIsPublish());
-        writableDatabase.insert(TABLE_ShortcutExtra, null, contentValues);
+        insertContentRow(writableDatabase, TABLE_ShortcutExtra, contentValues);
     }
 
     public void AddPain(List<TangPain> list) {
@@ -477,7 +477,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(KEY_TREATMENT_EN, list.get(i).getTreatmentEn());
             contentValues.put(KEY_IMAGE, json);
             contentValues.put("ispub", list.get(i).getIsPublish());
-            writableDatabase.insert(TABLE_PAIN, null, contentValues);
+            insertContentRow(writableDatabase, TABLE_PAIN, contentValues);
         }
     }
 
@@ -490,7 +490,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 contentValues.put("id", list.get(i).getId());
                 contentValues.put(KEY_TREATMENT_TITLE, list.get(i).getTitle());
                 contentValues.put(KEY_TREATMENT_IMGURLS, json);
-                writableDatabase.insert("treatment", null, contentValues);
+                insertContentRow(writableDatabase, "treatment", contentValues);
             }
         }
     }
@@ -516,7 +516,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put("ispublish", list.get(i).getIsPublish() == null ? "1" : list.get(i).getIsPublish());
             contentValues.put(KEY_METHOD_MORE_DETAILS_FA, legacyPurchaseValue(list.get(i).getMoreDetailsFa()));
             contentValues.put(KEY_METHOD_MORE_DETAILS_EN, legacyPurchaseValue(list.get(i).getMoreDetailsEn()));
-            writableDatabase.insert("method", null, contentValues);
+            insertContentRow(writableDatabase, "method", contentValues);
         }
     }
 
@@ -536,7 +536,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(KEY_PSYCHOPAINS_SIGNSEN, json2);
             contentValues.put("treatment", json3);
             contentValues.put("ispublish", list.get(i).getIsPublish());
-            writableDatabase.insert(TABLE_PSYCHOPAINS, null, contentValues);
+            insertContentRow(writableDatabase, TABLE_PSYCHOPAINS, contentValues);
         }
     }
 
@@ -563,7 +563,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(FirebaseAnalytics.Param.PRICE, legacyPurchaseValue(list.get(i).getPrice()));
             contentValues.put("sku", legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put("ispublish", list.get(i).getIsPublish());
-            writableDatabase.insert(TABLE_PSYCHOTYPE, null, contentValues);
+            insertContentRow(writableDatabase, TABLE_PSYCHOTYPE, contentValues);
         }
     }
 
@@ -1396,6 +1396,31 @@ public class DBHelper extends SQLiteOpenHelper {
 
     public void clear_All_Table() {
         SQLiteDatabase writableDatabase = getWritableDatabase();
+        clearContent(writableDatabase);
+    }
+
+    public void replaceContent(Runnable importRows) {
+        SQLiteDatabase database = getWritableDatabase();
+        database.beginTransaction();
+        try {
+            clearContent(database);
+            importRows.run();
+            database.setTransactionSuccessful();
+        } finally {
+            database.endTransaction();
+        }
+    }
+
+    private void insertContentRow(SQLiteDatabase database, String table, ContentValues values) {
+        for (String column : values.keySet()) {
+            if (values.get(column) == null && !column.equals("id") && !column.equals(KEY_CATEGORY_ID)) {
+                values.put(column, "");
+            }
+        }
+        database.insertOrThrow(table, null, values);
+    }
+
+    private void clearContent(SQLiteDatabase writableDatabase) {
         writableDatabase.delete("method", null, null);
         writableDatabase.delete(TABLE_PSYCHOPAINS, null, null);
         writableDatabase.delete(TABLE_DIVERJENTPAINS, null, null);
@@ -1407,7 +1432,6 @@ public class DBHelper extends SQLiteOpenHelper {
         writableDatabase.delete(TABLE_ShortcutExtra, null, null);
         writableDatabase.delete(TABLE_DISHARMONY, null, null);
         writableDatabase.delete(TABLE_CATEGORY, null, null);
-        writableDatabase.close();
     }
 
     public boolean isAvailableRow_CATEGORY() {
@@ -1582,7 +1606,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put("sku", legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put("ispub", list.get(i).getIsPublish());
             contentValues.put(KEY_DIVERJENTPAINS_detail, json);
-            writableDatabase.insert(TABLE_DIVERJENTPAINS, null, contentValues);
+            insertContentRow(writableDatabase, TABLE_DIVERJENTPAINS, contentValues);
         }
     }
 
@@ -1626,7 +1650,7 @@ public class DBHelper extends SQLiteOpenHelper {
             contentValues.put(this.KEY_CAT_SKU, legacyPurchaseValue(list.get(i).getSku()));
             contentValues.put(this.KEY_CAT_PRICE, legacyPurchaseValue(list.get(i).getPrice()));
             contentValues.put(this.KEY_CAT_PUBLISHED, list.get(i).getIsPublish());
-            writableDatabase.insert(TABLE_CATEGORY, null, contentValues);
+            insertContentRow(writableDatabase, TABLE_CATEGORY, contentValues);
         }
     }
 

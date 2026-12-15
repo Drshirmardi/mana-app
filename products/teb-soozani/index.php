@@ -1,4 +1,5 @@
 <?php
+$manaRequestStartedAt = microtime(true);
 require_once 'system/loader.php';
 require_once 'system/auth.php';
 require_once 'system/media.php';
@@ -11,6 +12,21 @@ $method = isset($parts[1]) ? $parts[1] : '';
 $method = explode('?', $method, 2)[0];
 $route = $controller . '/' . $method;
 
+if (in_array($route, array('data/showAll', 'data/showMethod', 'billing/access', 'media/serve'), true)) {
+    register_shutdown_function(function () use ($route, $manaRequestStartedAt) {
+        $durationMs = (int) round((microtime(true) - $manaRequestStartedAt) * 1000);
+        if ($durationMs < 1500) return;
+        $safeRoute = preg_replace('/[^a-zA-Z0-9_\/-]/', '', $route);
+        error_log(sprintf(
+            '[Mana Slow API] route=%s status=%d duration_ms=%d peak_bytes=%d',
+            $safeRoute,
+            http_response_code(),
+            $durationMs,
+            memory_get_peak_usage(true)
+        ));
+    });
+}
+
 if ($controller === '' || $method === '') {
     http_response_code(404);
     exit();
@@ -22,6 +38,7 @@ if ($controller === 'admin' && $method === 'login') {
     // The login form is public so administrators can establish a session.
 } elseif (in_array($route, array(
     'data/showAll',
+    'data/showMethod',
     'data/getConf',
     'category/showAll',
     'pain/showPainsOfCategory',
@@ -41,6 +58,15 @@ if ($controller === 'admin' && $method === 'login') {
         header('Location: ../admin-panel/loginForm');
         exit();
     }
+}
+
+if (isset($authenticatedPhone) && is_string($authenticatedPhone)) {
+    $GLOBALS['mana_authenticated_phone'] = $authenticatedPhone;
+}
+
+if (session_status() === PHP_SESSION_ACTIVE
+    && !in_array($route, array('admin/login', 'admin-panel/loginForm'), true)) {
+    session_write_close();
 }
 
 $methodAliases = array(

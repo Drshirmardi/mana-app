@@ -21,7 +21,7 @@ class MethodController
     //----------------FOR CLIENT----------------
     public function getAllForClient()
     {
-        $sql = "SELECT * FROM `Method` WHERE `isPublish` LIKE 1";
+        $sql = "SELECT * FROM `Method` WHERE `isPublish` LIKE 1 ORDER BY `id`";
         $response = $this->db->query($sql, array());
 
         return $response;

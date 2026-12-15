@@ -11,11 +11,19 @@ public class ResponseModel {
     @Expose
     private List<Method> methods = null;
 
+    @SerializedName("content_version")
+    @Expose
+    private String contentVersion;
+
     public List<Method> getMethods() {
         return this.methods;
     }
 
     public void setMethods(List<Method> list) {
         this.methods = list;
+    }
+
+    public String getContentVersion() {
+        return this.contentVersion;
     }
 }

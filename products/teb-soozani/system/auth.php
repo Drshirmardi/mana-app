@@ -130,6 +130,15 @@ function authRequireApiToken()
     return $phone;
 }
 
+function authRequestPhone()
+{
+    if (isset($GLOBALS['mana_authenticated_phone'])
+        && is_string($GLOBALS['mana_authenticated_phone'])) {
+        return $GLOBALS['mana_authenticated_phone'];
+    }
+    return authRequireApiToken();
+}
+
 function authPlanStatus($connection, $phone)
 {
     $stmt = $connection->prepare(

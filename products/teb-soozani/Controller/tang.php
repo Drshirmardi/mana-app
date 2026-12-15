@@ -23,8 +23,9 @@ class TangController
         require_once __DIR__ . '/../system/auth.php';
         $sql = 'SELECT * FROM `Category` WHERE `isPublish` LIKE 1';
         $response = $this->db->query($sql);
-        $phone = authRequireApiToken();
-        $response = authHasActivePlan($phone)
+        $phone = authRequestPhone();
+        $hasActivePlan = authPlanStatus($this->db->getConnection(), $phone) !== null;
+        $response = $hasActivePlan
             ? authUnlockPremiumData($response)
             : authRedactPremiumData($response);
         $response = authStripLegacyPurchaseFields($response);

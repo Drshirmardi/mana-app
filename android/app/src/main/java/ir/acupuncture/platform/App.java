@@ -3,16 +3,27 @@ package ir.acupuncture.platform;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.Build;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkRequest;
 import android.view.LayoutInflater;
 import android.view.WindowManager;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.multidex.MultiDex;
 import androidx.multidex.MultiDexApplication;
 import com.google.firebase.analytics.FirebaseAnalytics;
+import ir.acupuncture.platform.util.OfflineImages;
+import ir.acupuncture.platform.util.ProtectedImage;
+import com.bumptech.glide.Glide;
+import java.io.InputStream;
 
 /* JADX INFO: loaded from: classes.dex */
 public class App extends MultiDexApplication {
@@ -45,6 +56,9 @@ public class App extends MultiDexApplication {
         instance = this;
         AppCompatDelegate.setDefaultNightMode(1);
         context = getApplicationContext();
+        Glide.get(this).getRegistry().append(ProtectedImage.Model.class, InputStream.class,
+                new ProtectedImage.Factory(this));
+        registerOfflineDownloadResume();
         SharedPreferences languagePreferences = getSharedPreferences("prefs", MODE_PRIVATE);
         updateLauncherLabel(this, languagePreferences.getString("lang", "en-US"));
         registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
@@ -64,6 +78,27 @@ public class App extends MultiDexApplication {
         });
         inflater = (LayoutInflater) getSystemService("layout_inflater");
         this.firebaseAnalytics = FirebaseAnalytics.getInstance(getApplicationContext());
+    }
+
+    private void registerOfflineDownloadResume() {
+        ConnectivityManager manager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            manager.registerNetworkCallback(new NetworkRequest.Builder().build(),
+                    new ConnectivityManager.NetworkCallback() {
+                        @Override public void onAvailable(Network network) {
+                            OfflineImages.resume(getApplicationContext());
+                        }
+                    });
+        } else {
+            registerReceiver(new BroadcastReceiver() {
+                @Override public void onReceive(Context context, Intent intent) {
+                    if (intent != null && ConnectivityManager.CONNECTIVITY_ACTION.equals(intent.getAction())) {
+                        OfflineImages.resume(getApplicationContext());
+                    }
+                }
+            }, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+        }
     }
 
     public static void updateLauncherLabel(Context context, String language) {

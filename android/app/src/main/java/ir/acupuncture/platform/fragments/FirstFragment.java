@@ -42,6 +42,7 @@ public class FirstFragment extends Fragment implements MyOnClickListener {
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
     RecyclerView Methods_recycler;
+    private View subscriptionButton;
     private FirstRecycler_Adapter adapter;
     DBHelper dbHelper;
     private ArrayList<Method> list_data = new ArrayList<>();
@@ -148,6 +149,8 @@ public class FirstFragment extends Fragment implements MyOnClickListener {
         this.slct_txt_method = (TextView) view.findViewById(R.id.txt_slct);
         this.progressBar_home = (ProgressBar) view.findViewById(R.id.progressBar_home);
         this.Methods_recycler = (RecyclerView) view.findViewById(R.id.Methods_recycler);
+        subscriptionButton = view.findViewById(R.id.home_buy_subscription);
+        subscriptionButton.setOnClickListener(v -> PlanUpsell.show(requireActivity()));
         this.progressBar_home.setVisibility(0);
         Load_Recycle();
         if (this.mainViewModel.GetLanguage_Slcted().equals("fa")) {
@@ -176,6 +179,7 @@ public class FirstFragment extends Fragment implements MyOnClickListener {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void Load_Recycle() {
+        subscriptionButton.setVisibility(ir.acupuncture.platform.util.SubscriptionAccess.isActive(requireContext()) ? View.GONE : View.VISIBLE);
         for (int i = 0; i < this.list_data.size(); i++) {
             if (this.list_data.get(i).getIsPremium().equals("1")) {
                 if (!this.mainViewModel.Get_Buyed_item_Sku(this.list_data.get(i).getId()).equals("-1")) {

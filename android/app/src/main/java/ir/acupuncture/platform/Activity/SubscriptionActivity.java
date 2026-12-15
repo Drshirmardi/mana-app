@@ -238,6 +238,11 @@ public class SubscriptionActivity extends AppCompatActivity {
                     return;
                 }
                 savePending(body.getOrderId(), checkoutKey);
+                if (body.isCheckoutIntentFulfilled()) {
+                    showPaymentResult(null, true);
+                    loadPlan();
+                    return;
+                }
                 if ("PAID".equals(body.getPaymentStatus())) {
                     checkPaymentStatus();
                     return;
@@ -288,13 +293,13 @@ public class SubscriptionActivity extends AppCompatActivity {
                     return;
                 }
                 String status = body.getPaymentStatus();
-                if ("PAID".equals(status)) {
+                if (body.isCheckoutIntentFulfilled() || "PAID".equals(status)) {
                     activeSubscription = body.isActive();
                     if (activeSubscription) {
                         SubscriptionAccess.save(SubscriptionActivity.this, body.getStartsAt(),
                                 body.getExpiresAt(), body.getServerNow());
                     }
-                    showPaymentResult(null, true);
+                    showPaymentResult(null, true, body.isDuplicatePaymentReview());
                     loadPlan();
                 } else if ("FAILED".equals(status)) {
                     showPaymentResult(body.getFailureReason(), false);
@@ -332,12 +337,17 @@ public class SubscriptionActivity extends AppCompatActivity {
     }
 
     private void showPaymentResult(String reason, boolean paid) {
+        showPaymentResult(reason, paid, false);
+    }
+
+    private void showPaymentResult(String reason, boolean paid, boolean duplicateReview) {
         boolean showDialog = getPendingOrderId() != null;
         clearPending();
         returnLinkPending = false;
         checkoutWasOpened = false;
         updateCheckoutLabel(false);
-        int message = paid ? R.string.subscription_confirmed
+        int message = duplicateReview ? R.string.subscription_duplicate_review
+                : paid ? R.string.subscription_confirmed
                 : "USER_CANCELLED".equals(reason) ? R.string.subscription_cancelled
                 : "PAYMENT_EXPIRED".equals(reason) ? R.string.subscription_expired
                 : R.string.subscription_failed;

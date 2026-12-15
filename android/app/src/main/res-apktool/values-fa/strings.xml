@@ -211,4 +211,5 @@
     <string name="subscription_retry_available">نتیجه پرداخت قبلی هنوز قطعی نیست. اگر وجهی از حساب شما کسر نشده، می‌توانید دوباره تلاش کنید.</string>
     <string name="subscription_retry_confirmation">اگر وجهی از حساب شما کسر شده، دوباره پرداخت نکنید. اگر کسر نشده، می‌توانید تلاش جدیدی را شروع کنید. پرداخت قبلی همچنان بررسی می‌شود.</string>
     <string name="subscription_retry_confirm">وجهی کسر نشده؛ تلاش مجدد</string>
+    <string name="subscription_duplicate_review">پرداخت دیگری برای همین اشتراک تأیید شد. اشتراک شما فعال است؛ برای بررسی مبلغ اضافی با پشتیبانی تماس بگیرید.</string>
 </resources>

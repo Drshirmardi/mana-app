@@ -124,6 +124,10 @@ class BillingController
                      FROM ManaPaymentOrders o
                      WHERE o.phone = ? AND o.status NOT IN ('PAID', 'FAILED')
                        AND NOT EXISTS (SELECT 1 FROM ManaPaymentOrders nextOrder WHERE nextOrder.retryOfOrderId = o.orderId)
+                       AND NOT EXISTS (SELECT 1 FROM ManaPaymentOrders settled
+                           WHERE settled.phone = o.phone AND settled.status = 'PAID'
+                             AND (settled.orderId = COALESCE(o.retryRootOrderId, o.orderId)
+                               OR settled.retryRootOrderId = COALESCE(o.retryRootOrderId, o.orderId)))
                      ORDER BY o.createdAt DESC, o.orderId DESC LIMIT 1 FOR UPDATE"
                 );
                 $stmt->bind_param('s', $phone);
@@ -462,24 +466,38 @@ class BillingController
             }
         }
         // A paid attempt in the same intent must not lead to another checkout.
-        if (($link !== null || $retryRequiresConfirmation) && !empty($order['retryRootOrderId'])) {
-            try {
-                $connection = authDatabase();
-                $groupPaid = $this->retryGroupHasPaid($connection, $order['phone'], $order['retryRootOrderId'], $order['orderId'], false);
-                $connection->close();
-            } catch (Throwable $e) {
-                $groupPaid = true; // Fail closed on lookup failure.
+        $intentFulfilled = false;
+        $duplicateReview = false;
+        try {
+            $connection = authDatabase();
+            if ($status !== 'PAID') {
+                $root = ($order['retryRootOrderId'] ?? null) ?: $order['orderId'];
+                $intentFulfilled = $this->retryGroupHasPaid($connection, $order['phone'], $root, $order['orderId'], false);
+                if ($intentFulfilled) {
+                    $link = null;
+                    $retryRequiresConfirmation = false;
+                }
+            } else {
+                $stmt = $connection->prepare('SELECT duplicateReviewAt FROM ManaPaymentOrders WHERE orderId = ? LIMIT 1');
+                $stmt->bind_param('s', $order['orderId']);
+                $stmt->execute();
+                $current = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+                $duplicateReview = !empty($current['duplicateReviewAt']);
             }
-            if ($groupPaid) {
-                $link = null;
-                $retryRequiresConfirmation = false;
-            }
+            $connection->close();
+        } catch (Throwable $e) {
+            $link = null;
+            $retryRequiresConfirmation = false; // Fail closed on lookup failure.
+            error_log('[Mana Billing] Retry intent lookup failed: ' . get_class($e));
         }
         return array('code' => $code, 'link' => $link, 'body' => array(
             'status' => 'success', 'order_id' => $order['orderId'], 'payment_status' => $status,
             'failure_reason' => $status === 'FAILED' ? $reason : null,
             'cancellation_pending' => $cancellationPending,
-            'retry_requires_confirmation' => $retryRequiresConfirmation
+            'retry_requires_confirmation' => $retryRequiresConfirmation,
+            'checkout_intent_fulfilled' => $intentFulfilled,
+            'duplicate_payment_review' => $duplicateReview
         ));
     }
 

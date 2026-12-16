@@ -1,0 +1,1 @@
+ALTER TABLE MediaAssets ADD COLUMN legacyFileName TEXT NOT NULL DEFAULT '';

@@ -1,0 +1,1 @@
+ALTER TABLE ManaContent ADD COLUMN manifestVersion TEXT NOT NULL DEFAULT '';

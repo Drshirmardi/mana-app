@@ -10,7 +10,7 @@ import retrofit2.converter.scalars.ScalarsConverterFactory;
 
 /* JADX INFO: loaded from: classes2.dex */
 public class APIClient_Server {
-    public static final String BASE_URL = "https://www.mana-app.ir/products/teb-soozani/";
+    public static final String BASE_URL = ir.persiscode.subscribebazaar.BuildConfig.MANA_API_ORIGIN + "/products/teb-soozani/";
     private static Retrofit retrofit;
 
     public static APIInterface_Server getAPIService() {

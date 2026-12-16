@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/
+migration/
+*.sqlite
+*.sqlite-*
+*.apk
+server
+server.exe

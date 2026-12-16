@@ -1,0 +1,4 @@
+{$MANA_DOMAIN:api.mana-app.ir} {
+	encode zstd gzip
+	reverse_proxy mana-api:8080
+}

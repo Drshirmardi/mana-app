@@ -120,8 +120,20 @@ public class MainActivity extends AppCompatActivity {
         refreshCachedContentVersion();
     }
 
-    private void refreshCachedContentVersion() {
-        if (!Netconnection.isOnline(this) || !Splash_Activity.hasOfflineContent(this)) return;
+    void refreshCachedContentVersion() {
+        if (!ir.acupuncture.platform.util.SubscriptionAccess.isActive(this)
+                && !ir.acupuncture.platform.util.SubscriptionAccess.hasCachedEntitlement(this)
+                && !getSharedPreferences("prefs", MODE_PRIVATE).getBoolean("mana_public_catalog_v1", false)
+                && Netconnection.isOnline(this)) {
+            Splash_Activity.refreshPublicInBackground(this, () -> { if (!isFinishing()) recreate(); });
+            return;
+        }
+        if (ir.acupuncture.platform.util.SubscriptionAccess.isActive(this)
+                && !Splash_Activity.hasOfflineContent(this)) {
+            Splash_Activity.refreshInBackground(this, "", () -> { if (!isFinishing()) recreate(); });
+            return;
+        }
+        if (!Splash_Activity.hasOfflineContent(this)) return;
         ir.acupuncture.platform.util.SubscriptionAccess.enqueueAccessStatus(
                 this, apiInterface, new Callback<PlanAccess>() {
             @Override public void onFailure(Call<PlanAccess> call, Throwable error) { }
@@ -137,12 +149,15 @@ public class MainActivity extends AppCompatActivity {
                 if (!"success".equals(access.getStatus())) return;
                 if (access.isActive()) {
                     ir.acupuncture.platform.util.SubscriptionAccess.save(
-                            MainActivity.this, access.getStartsAt(), access.getExpiresAt(), access.getServerNow());
+                            MainActivity.this, access.getStartsAt(), access.getExpiresAt(), access.getServerNow(), access.getTokenExpiresAt());
                     String savedVersion = getSharedPreferences("prefs", MODE_PRIVATE)
                             .getString("offline_content_version_v1", "");
                     String serverVersion = access.getContentVersion();
-                    if (serverVersion != null && !serverVersion.isEmpty() && !serverVersion.equals(savedVersion)) {
-                        openContentRefresh();
+                    if (serverVersion != null && !serverVersion.isEmpty() && (!serverVersion.equals(savedVersion)
+                            || !String.valueOf(access.getManifestVersion()).equals(ir.acupuncture.platform.util.ContentSync.manifestVersion(MainActivity.this)))) {
+                        getSharedPreferences("prefs", MODE_PRIVATE).edit().putString("mana_requested_content_version", serverVersion).apply();
+                        Splash_Activity.refreshInBackground(MainActivity.this, serverVersion,
+                                () -> { if (!isFinishing()) recreate(); });
                     }
                 } else {
                     openContentRefresh();
@@ -214,6 +229,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         isForce = false;
         super.onResume();
+        refreshCachedContentVersion();
         SharedPreferences localPrefs = getSharedPreferences("prefs", MODE_PRIVATE);
         if (localPrefs.getBoolean("offline_access_recheck_required", false)) {
             localPrefs.edit().remove("offline_access_recheck_required").apply();

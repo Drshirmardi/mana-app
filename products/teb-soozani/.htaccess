@@ -1,9 +1,0 @@
-Options -Indexes
-
-RewriteEngine ON
-RewriteBase '/products/teb-soozani/'
-RewriteRule ^upload/ - [F,NC,L]
-RewriteCond %{REQUEST_URI} !\.(css,html,jpg,png,js)$
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule .* index.php [L]

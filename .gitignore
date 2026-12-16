@@ -1,25 +1,28 @@
-wp-config.php
-products/teb-soozani/system/config.php
-products/teb-soozani/upload/
-products/teb-soozani/uploads/
-wp-content/uploads/
-wp-content/cache/
-wp-content/upgrade/
-wp-content/duplicator-backups/
-wp-content/backups/
-wp-content/backup*/
-wp-content/litespeed/
-wp-content/wflogs/
-error_log
-debug.log
-
-# Android signing credentials and local release artifacts
-/android/key/
+# Android app
+/android/.gradle/
 /android/.idea/
+/android/local.properties
+/android/app/build/
+/android/output/
 /android/app/release/
+/android/key/
 *.jks
 *.keystore
 
-# Local database backups and crash dumps
+# Go service secrets, runtime data, and local migration media
+/backend/.env
+/backend/data/
+/backend/migration-source/
+/backend/server
+/backend/server.exe
+/backend/mana-server
+/backend/mana-migrate
+
+# Legacy website data and local database backups (kept only for migration)
+/products/
 /backup-databse/
-/hs_err_pid*.log
+
+# Local logs and crash reports
+error_log
+debug.log
+hs_err_pid*.log

@@ -8,6 +8,7 @@ if (manaReleaseSigningFile.exists()) {
 
 android {
     namespace 'ir.persiscode.subscribebazaar'
+    buildFeatures { buildConfig true }
     sourceSets { main { res.srcDirs = ['src/main/res-apktool']; assets.srcDirs = ['src/main/assets-apktool']; java.exclude '**/R.java', '**/BuildConfig.java', 'com/android/volley/**' } }
     compileSdk 34
     defaultConfig {
@@ -15,8 +16,9 @@ android {
         minSdk 16
         targetSdk 34
         multiDexEnabled true
-        versionCode 9
-        versionName '1.8'
+        versionCode 10
+        versionName '1.9'
+        buildConfigField 'String', 'MANA_API_ORIGIN', '"https://api.mana-app.ir"'
     }
 
     signingConfigs {
@@ -31,6 +33,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (project.hasProperty('manaLocalTest')) {
+                applicationIdSuffix '.localtest'
+                buildConfigField 'String', 'MANA_API_ORIGIN', '"http://10.0.2.2:8080"'
+            }
+        }
         release {
             if (manaReleaseSigningFile.exists()) signingConfig signingConfigs.release
         }

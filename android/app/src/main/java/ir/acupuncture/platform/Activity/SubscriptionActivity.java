@@ -133,7 +133,7 @@ public class SubscriptionActivity extends AppCompatActivity {
                 activeSubscription = access.isActive();
                 if (activeSubscription) {
                     SubscriptionAccess.save(SubscriptionActivity.this, access.getStartsAt(),
-                            access.getExpiresAt(), access.getServerNow());
+                            access.getExpiresAt(), access.getServerNow(), access.getTokenExpiresAt());
                     if (!Splash_Activity.hasOfflineContent(SubscriptionActivity.this)) {
                         restartToLoadSubscribedContent();
                         return;

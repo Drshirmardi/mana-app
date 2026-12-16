@@ -28,6 +28,7 @@ import ir.acupuncture.platform.ViewModel.MainViewModel;
 import ir.acupuncture.platform.database.DBHelper;
 import ir.acupuncture.platform.service.APIClient_Server;
 import ir.acupuncture.platform.util.Netconnection;
+import ir.acupuncture.platform.util.ContentSync;
 import ir.acupuncture.platform.util.OfflineImages;
 import ir.acupuncture.platform.util.SubscriptionAccess;
 import ir.persiscode.subscribebazaar.R;
@@ -68,14 +69,27 @@ public class Splash_Activity extends AppCompatActivity {
     private void load() {
         retry.setVisibility(View.GONE);
         message.setVisibility(View.GONE);
+        // The database and preferences are separate stores. Recover the
+        // committed version if the process stopped between their writes.
+        if (SubscriptionAccess.isActive(this)) {
+            String[] state = db.getCommittedContentState();
+            String account = prefs.getString("phone_number", "");
+            if (state != null && !account.isEmpty() && account.equals(state[0])) {
+                prefs.edit().putString(CONTENT_OWNER, state[0]).putString(CONTENT_VERSION, state[1]).commit();
+            }
+        }
         if (prefs.getString("access_token", "").isEmpty()) {
+            requireLogin();
+            return;
+        }
+        if (SubscriptionAccess.isTokenExpired(this)) {
             requireLogin();
             return;
         }
         if (SubscriptionAccess.getRemainingDays(this) == 0) discardContent();
         if (hasOfflineContent(this) && !getIntent().getBooleanExtra("force_content_refresh", false)) {
-            if (Netconnection.isOnline(this)) OfflineImages.resume(this);
             openHome();
+            ContentSync.resume(getApplicationContext());
             return;
         }
         if (!Netconnection.isOnline(this)) {
@@ -100,18 +114,21 @@ public class Splash_Activity extends AppCompatActivity {
                     ViewModelProviders.of(Splash_Activity.this).get(MainViewModel.class)
                             .Clear_Legacy_Purchase_State(Splash_Activity.this);
                     SubscriptionAccess.save(Splash_Activity.this, access.getStartsAt(),
-                            access.getExpiresAt(), access.getServerNow());
+                            access.getExpiresAt(), access.getServerNow(), access.getTokenExpiresAt());
                     if (hasOfflineContent(Splash_Activity.this)) {
+                        prefs.edit().putString("mana_requested_content_version", access.getContentVersion()).apply();
                         String serverVersion = access.getContentVersion();
                         String savedVersion = prefs.getString(CONTENT_VERSION, "");
                         if (serverVersion == null || serverVersion.isEmpty()
-                                || serverVersion.equals(savedVersion)) {
-                            OfflineImages.resume(Splash_Activity.this);
+                                || (serverVersion.equals(savedVersion)
+                                    && String.valueOf(access.getManifestVersion()).equals(ContentSync.manifestVersion(Splash_Activity.this)))) {
+                            ContentSync.resume(Splash_Activity.this);
                             openHome();
                         } else {
                             download(true);
                         }
                     } else {
+                        prefs.edit().putString("mana_requested_content_version", access.getContentVersion()).apply();
                         download(true);
                     }
                 } else {
@@ -128,39 +145,89 @@ public class Splash_Activity extends AppCompatActivity {
         });
     }
 
-    private void download(boolean fullContent) {
-        message.setText(R.string.update_data);
-        message.setVisibility(View.VISIBLE);
+    private static final java.util.concurrent.ExecutorService IMPORT =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static boolean refreshing;
+    private static boolean refreshingPublic;
+
+    public static synchronized void refreshPublicInBackground(Context context, Runnable completed) {
+        if (refreshingPublic) return;
+        Context app = context.getApplicationContext();
+        SharedPreferences prefs = app.getSharedPreferences("prefs", MODE_PRIVATE);
+        String token = prefs.getString("access_token", "");
+        refreshingPublic = true;
+        IMPORT.execute(() -> {
+            boolean success = false;
+            try {
+                ResponseModel response = APIClient_Server.getAPIService().getPublicCatalog().blockingFirst();
+                synchronized (ContentSync.class) {
+                    if (token.isEmpty() || !token.equals(prefs.getString("access_token", ""))
+                            || SubscriptionAccess.hasCachedEntitlement(app) || prefs.contains(CONTENT_OWNER)
+                            || response == null || response.getMethods() == null || response.getMethods().isEmpty())
+                        throw new IllegalStateException();
+                    DBHelper database = new DBHelper(app);
+                    database.replaceContent(() -> importRows(database, response, false));
+                    prefs.edit().putBoolean("mana_public_catalog_v1", true).commit();
+                    ContentSync.cachePublicIcons(app, response);
+                    success = true;
+                }
+            } catch (Exception e) {
+                Log.w("ManaContent", "Public catalog refresh interrupted");
+            } finally {
+                synchronized (Splash_Activity.class) { refreshingPublic = false; }
+            }
+            if (success && completed != null)
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(completed);
+        });
+    }
+
+    /** Refresh independently of the visible screen and preserve the last committed catalog. */
+    public static synchronized void refreshInBackground(Context context, String expected, Runnable completed) {
+        if (refreshing) return;
+        Context app = context.getApplicationContext();
+        SharedPreferences prefs = app.getSharedPreferences("prefs", MODE_PRIVATE);
+        String token = prefs.getString("access_token", "");
         String account = prefs.getString("phone_number", "");
-        sync = (fullContent ? api.GetAllData() : api.getCatalog(1))
-                .subscribeOn(Schedulers.io())
-                .observeOn(Schedulers.io())
-                .map(response -> {
-                    if (!account.equals(prefs.getString("phone_number", ""))) {
-                        throw new IllegalStateException("Account changed during content download");
+        String cached = prefs.getString(CONTENT_VERSION, "");
+        refreshing = true;
+        ContentSync.fetch(app, expected, cached, (response, version, manifest, error) -> {
+            if (error != null || response == null) {
+                synchronized (Splash_Activity.class) { refreshing = false; }
+                return;
+            }
+            IMPORT.execute(() -> {
+                boolean success = false;
+                try {
+                    synchronized (ContentSync.class) {
+                        if (!token.equals(prefs.getString("access_token", ""))
+                                || !account.equals(prefs.getString("phone_number", ""))
+                                || !SubscriptionAccess.isActive(app)) throw new IllegalStateException();
+                        DBHelper database = new DBHelper(app);
+                        if (!version.equals(cached)) database.replaceContent(() -> importRows(database, response, true), account, version);
+                        ContentSync.accept(app, manifest);
+                        prefs.edit().putString(CONTENT_OWNER, account).putString(CONTENT_VERSION, version).commit();
+                        success = true;
                     }
-                    if (response.getMethods() == null || response.getMethods().isEmpty()) {
-                        throw new IllegalStateException("Missing Mana content");
-                    }
-                    db.replaceContent(() -> importRows(response, fullContent));
-                    if (fullContent) {
-                        OfflineImages.schedule(this, response);
-                        prefs.edit().putString(CONTENT_OWNER, account).apply();
-                        if (response.getContentVersion() != null) {
-                            prefs.edit().putString(CONTENT_VERSION, response.getContentVersion()).apply();
-                        }
-                    }
-                    return response;
-                })
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(response -> openHome(), error -> {
-                    Log.w("ManaContent", "Content sync failed: " + error.getClass().getSimpleName());
-                    if (fullContent) showSyncError();
-                    else openHome();
-                });
+                } catch (Exception e) {
+                    Log.w("ManaContent", "Catalog import interrupted");
+                } finally {
+                    synchronized (Splash_Activity.class) { refreshing = false; }
+                }
+                if (success && completed != null)
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(completed);
+            });
+        });
+    }
+
+    private void download(boolean fullContent) {
+        openHome();
     }
 
     private void importRows(ResponseModel response, boolean fullContent) {
+        importRows(db, response, fullContent);
+    }
+
+    private static void importRows(DBHelper db, ResponseModel response, boolean fullContent) {
         if (!fullContent) for (Method method : response.getMethods()) method.setIsPremium("1");
         db.AddMethod(response.getMethods());
         if (!fullContent) return;
@@ -217,7 +284,7 @@ public class Splash_Activity extends AppCompatActivity {
 
     private void useSavedContent() {
         if (hasOfflineContent(this)) {
-            OfflineImages.resume(this);
+            ContentSync.resume(this);
             openHome();
         } else if (requiresOnlineRevalidation(this) || SubscriptionAccess.isActive(this)) {
             showSyncError();
@@ -234,8 +301,9 @@ public class Splash_Activity extends AppCompatActivity {
 
     private void discardContent() {
         SubscriptionAccess.clear(this);
+        ContentSync.clear(this);
         db.clear_All_Table();
-        prefs.edit().remove(CONTENT_VERSION).remove(CONTENT_OWNER).apply();
+        prefs.edit().remove(CONTENT_VERSION).remove(CONTENT_OWNER).remove("mana_requested_content_version").apply();
     }
 
     private void requireLogin() {

@@ -1,0 +1,59 @@
+services:
+  mana-api:
+    build:
+      context: .
+      args:
+        GOPROXY: ${GOPROXY:-https://proxy.golang.com.cn,direct}
+    restart: unless-stopped
+    env_file: .env
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    volumes:
+      - ./data:/srv/mana
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "/app/mana-server", "healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  mana-migrate:
+    build:
+      context: .
+      args:
+        GOPROXY: ${GOPROXY:-https://proxy.golang.com.cn,direct}
+    profiles: [migration]
+    env_file: .env
+    entrypoint: ["/app/mana-migrate"]
+    volumes:
+      - ./data:/srv/mana
+      - ${MANA_MIGRATION_SOURCE:-./migration}:/migration:ro
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      MANA_DOMAIN: ${MANA_DOMAIN:-api.mana-app.ir}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      mana-api:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -33,6 +33,7 @@ import ir.acupuncture.platform.service.APIClient_Server;
 import ir.acupuncture.platform.database.DBHelper;
 import ir.acupuncture.platform.util.Netconnection;
 import ir.acupuncture.platform.util.SubscriptionAccess;
+import ir.acupuncture.platform.util.ContentSync;
 import ir.persiscode.subscribebazaar.R;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -51,6 +52,20 @@ public class SettingFragment extends Fragment {
     TextView all_purchase1;
     TextView subscriptionEntryTitle;
     TextView subscriptionEntryDescription;
+    private TextView syncStatus;
+    private final android.os.Handler syncHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable syncStatusUpdate = new Runnable() {
+        @Override public void run() {
+            if (syncStatus == null || !isAdded()) return;
+            boolean fa = "fa".equals(mainViewModel.GetLanguage_Slcted());
+            int pending = ContentSync.pendingImages(requireContext());
+            String text = ContentSync.hasCatalog(requireContext())
+                    ? (fa ? "متن ذخیره شده" : "Text saved") : (fa ? "متن اختصاصی دریافت نشده" : "Private text not downloaded");
+            text += "\n" + (fa ? "تصاویر باقی‌مانده" : "Images remaining") + " " + pending;
+            syncStatus.setText(text);
+            syncHandler.postDelayed(this, 2000);
+        }
+    };
     RelativeLayout btnEn;
     RelativeLayout btnFa;
     DBHelper dbHelper;
@@ -95,6 +110,8 @@ public class SettingFragment extends Fragment {
     @Override // androidx.fragment.app.Fragment
     public void onResume() {
         super.onResume();
+        syncHandler.removeCallbacks(syncStatusUpdate);
+        syncHandler.post(syncStatusUpdate);
         updateSubscriptionSummary();
         if (!this.mainViewModel.Get_Phone_Number().isEmpty()) {
             this.all_purchase.setText(R.string.setting_account_signed_in);
@@ -108,6 +125,17 @@ public class SettingFragment extends Fragment {
         this.txt_get_all.setText(getResources().getString(R.string.login_txt));
         this.lin_getall.setBackgroundResource(R.drawable.bg_login_setting);
         this.txt_get_all.setTextColor(Color.parseColor("#ffffff"));
+    }
+
+    @Override public void onPause() {
+        syncHandler.removeCallbacks(syncStatusUpdate);
+        super.onPause();
+    }
+
+    @Override public void onDestroyView() {
+        syncHandler.removeCallbacks(syncStatusUpdate);
+        syncStatus = null;
+        super.onDestroyView();
     }
 
     @Override // androidx.fragment.app.Fragment
@@ -145,6 +173,15 @@ public class SettingFragment extends Fragment {
         this.all_purchase = (TextView) view.findViewById(R.id.all_purchase);
         this.subscriptionEntryTitle = (TextView) view.findViewById(R.id.subscription_entry_title);
         this.subscriptionEntryDescription = (TextView) view.findViewById(R.id.subscription_entry_desc);
+        View entry = view.findViewById(R.id.subscription_entry);
+        if (entry.getParent() instanceof LinearLayout) {
+            LinearLayout parent = (LinearLayout) entry.getParent();
+            syncStatus = new TextView(requireContext());
+            syncStatus.setTextColor(0xff666b7d);
+            syncStatus.setTextSize(13);
+            syncStatus.setPadding(12, 8, 12, 8);
+            parent.addView(syncStatus, parent.indexOfChild(entry) + 1);
+        }
         this.txt_settinh_title = (TextView) view.findViewById(R.id.txt_settinh_title);
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences("prefs", 0);
         this.preferences = sharedPreferences;

@@ -8,9 +8,13 @@ public class PlanAccess {
     @SerializedName("expires_at") private String expiresAt;
     @SerializedName("starts_at") private String startsAt;
     @SerializedName("server_now") private String serverNow;
+    @SerializedName("token_expires_at") private String tokenExpiresAt;
+    @SerializedName("manifest_version") private String manifestVersion;
     @SerializedName("content_version") private String contentVersion;
     @SerializedName("plan") private Plan plan;
 
+    public String getTokenExpiresAt() { return tokenExpiresAt; }
+    public String getManifestVersion() { return manifestVersion; }
     public String getStatus() { return status; }
     public boolean isActive() { return active; }
     public String getExpiresAt() { return expiresAt; }

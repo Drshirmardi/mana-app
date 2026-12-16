@@ -39,6 +39,9 @@ public interface APIInterface_Server {
     @POST("forceUpdateAndroid.php")
     Call<ForceUpdate> Check_ForceUpdate();
 
+    @GET("/v1/content/catalog")
+    Observable<ResponseModel> getPublicCatalog();
+
     @POST("data/showAll")
     Observable<ResponseModel> GetAllData();
 

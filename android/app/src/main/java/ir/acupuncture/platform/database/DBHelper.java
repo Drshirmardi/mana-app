@@ -1400,11 +1400,21 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     public void replaceContent(Runnable importRows) {
+        replaceContent(importRows, "", "");
+    }
+
+    public void replaceContent(Runnable importRows, String owner, String version) {
         SQLiteDatabase database = getWritableDatabase();
         database.beginTransaction();
         try {
             clearContent(database);
             importRows.run();
+            if (!owner.isEmpty() && !version.isEmpty()) {
+                ContentValues state = new ContentValues();
+                state.put("owner", owner);
+                state.put("version", version);
+                database.insertOrThrow("mana_content_state", null, state);
+            }
             database.setTransactionSuccessful();
         } finally {
             database.endTransaction();
@@ -1420,7 +1430,17 @@ public class DBHelper extends SQLiteOpenHelper {
         database.insertOrThrow(table, null, values);
     }
 
+    public String[] getCommittedContentState() {
+        SQLiteDatabase database = getWritableDatabase();
+        database.execSQL("CREATE TABLE IF NOT EXISTS mana_content_state (owner TEXT NOT NULL, version TEXT NOT NULL)");
+        try (Cursor cursor = database.rawQuery("SELECT owner,version FROM mana_content_state LIMIT 1", null)) {
+            return cursor.moveToFirst() ? new String[]{cursor.getString(0), cursor.getString(1)} : null;
+        }
+    }
+
     private void clearContent(SQLiteDatabase writableDatabase) {
+        writableDatabase.execSQL("CREATE TABLE IF NOT EXISTS mana_content_state (owner TEXT NOT NULL, version TEXT NOT NULL)");
+        writableDatabase.delete("mana_content_state", null, null);
         writableDatabase.delete("method", null, null);
         writableDatabase.delete(TABLE_PSYCHOPAINS, null, null);
         writableDatabase.delete(TABLE_DIVERJENTPAINS, null, null);

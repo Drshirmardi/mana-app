@@ -20,9 +20,10 @@ public final class ProtectedImage {
     private ProtectedImage() { }
 
     public static Object source(String value) {
+        if (ContentSync.supports(value)) return ContentSync.find(App.context, value);
         if (value == null || !OfflineImages.supportsUrl(value)) return value;
         File local = OfflineImages.find(App.context, value);
-        return local != null ? local : new Model(value);
+        return local;
     }
 
     public static RequestOptions noCache() {

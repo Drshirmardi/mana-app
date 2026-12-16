@@ -21,12 +21,19 @@ import androidx.multidex.MultiDex;
 import androidx.multidex.MultiDexApplication;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import ir.acupuncture.platform.util.OfflineImages;
+import ir.acupuncture.platform.util.ContentSync;
+import ir.acupuncture.platform.util.SubscriptionAccess;
+import android.os.Handler;
+import android.os.Looper;
 import ir.acupuncture.platform.util.ProtectedImage;
 import com.bumptech.glide.Glide;
 import java.io.InputStream;
 
 /* JADX INFO: loaded from: classes.dex */
 public class App extends MultiDexApplication {
+    private final Handler expiryHandler = new Handler(Looper.getMainLooper());
+    private Runnable expiryCheck;
+
     private static final String PROPERTY_ID = "UA-89622148-1";
     private static final String PROPERTY_ID_PRO = "UA-89641705-1";
     public static volatile Context context;
@@ -70,8 +77,41 @@ public class App extends MultiDexApplication {
             }
 
             @Override public void onActivityStarted(Activity activity) { }
-            @Override public void onActivityResumed(Activity activity) { }
-            @Override public void onActivityPaused(Activity activity) { }
+            @Override public void onActivityResumed(Activity activity) {
+                currentActivity = activity;
+                expiryHandler.removeCallbacksAndMessages(null);
+                if (activity instanceof ir.acupuncture.platform.Activity.Splash_Activity) return;
+                SharedPreferences prefs = getSharedPreferences("prefs", MODE_PRIVATE);
+                if (!prefs.contains("offline_content_owner_v2")) return;
+                expiryCheck = () -> {
+                    if (activity.isFinishing()) return;
+                    if (SubscriptionAccess.isActive(App.this)) {
+                        expiryHandler.postDelayed(expiryCheck, SubscriptionAccess.remainingMillis(App.this) + 100);
+                        return;
+                    }
+                    if (!SubscriptionAccess.hasTrustedClock(App.this)) {
+                        Intent intent = new Intent(activity, ir.acupuncture.platform.Activity.Splash_Activity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        activity.startActivity(intent);
+                        return;
+                    }
+                    boolean tokenExpired = SubscriptionAccess.isTokenExpired(App.this);
+                    SubscriptionAccess.clear(App.this);
+                    if (tokenExpired) prefs.edit().remove("access_token").remove("phone_number").commit();
+                    new ir.acupuncture.platform.database.DBHelper(App.this).clear_All_Table();
+                    prefs.edit().remove("offline_content_owner_v2").remove("offline_content_version_v1")
+                            .remove("mana_requested_content_version").commit();
+                    Intent intent = new Intent(activity, ir.acupuncture.platform.Activity.Splash_Activity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    activity.startActivity(intent);
+                };
+                expiryHandler.post(expiryCheck);
+                ContentSync.resume(App.this);
+            }
+            @Override public void onActivityPaused(Activity activity) {
+                if (currentActivity == activity) currentActivity = null;
+                expiryHandler.removeCallbacksAndMessages(null);
+            }
             @Override public void onActivityStopped(Activity activity) { }
             @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) { }
             @Override public void onActivityDestroyed(Activity activity) { }
@@ -87,18 +127,30 @@ public class App extends MultiDexApplication {
             manager.registerNetworkCallback(new NetworkRequest.Builder().build(),
                     new ConnectivityManager.NetworkCallback() {
                         @Override public void onAvailable(Network network) {
+                            ContentSync.resume(getApplicationContext());
                             OfflineImages.resume(getApplicationContext());
+                            notifyOnlineActivity();
                         }
                     });
         } else {
             registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context context, Intent intent) {
                     if (intent != null && ConnectivityManager.CONNECTIVITY_ACTION.equals(intent.getAction())) {
-                        OfflineImages.resume(getApplicationContext());
+                        ContentSync.resume(getApplicationContext());
+                            OfflineImages.resume(getApplicationContext());
+                        notifyOnlineActivity();
                     }
                 }
             }, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
         }
+    }
+
+    private void notifyOnlineActivity() {
+        expiryHandler.post(() -> {
+            Activity activity = currentActivity;
+            if (activity instanceof MainActivity && !activity.isFinishing())
+                ((MainActivity) activity).refreshCachedContentVersion();
+        });
     }
 
     public static void updateLauncherLabel(Context context, String language) {

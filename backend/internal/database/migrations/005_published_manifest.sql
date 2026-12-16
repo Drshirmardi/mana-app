@@ -1,0 +1,1 @@
+ALTER TABLE ManaContent ADD COLUMN manifestJson BLOB NOT NULL DEFAULT '';

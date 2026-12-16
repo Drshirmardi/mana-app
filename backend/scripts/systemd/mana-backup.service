@@ -1,0 +1,13 @@
+[Unit]
+Description=Encrypted offsite Mana backup
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/mana/backend
+EnvironmentFile=/etc/mana/backup.env
+ExecStart=/bin/sh /opt/mana/backend/scripts/backup.sh
+TimeoutStartSec=1h
+UMask=0077

@@ -1,3 +1,0 @@
-function doBack() {
-    history.back();
-}

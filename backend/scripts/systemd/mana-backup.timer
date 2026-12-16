@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Mana offsite backup
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+Unit=mana-backup.service
+
+[Install]
+WantedBy=timers.target

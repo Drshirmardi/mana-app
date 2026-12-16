@@ -1,5 +1,25 @@
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral(); maven { url = uri("https://jitpack.io") } } }
+pluginManagement {
+    repositories {
+        def googleMirror = System.getenv('MANA_GOOGLE_MIRROR')
+        def mavenMirror = System.getenv('MANA_MAVEN_MIRROR')
+        if (googleMirror) maven { url = uri(googleMirror) }
+        if (mavenMirror) maven { url = uri(mavenMirror) }
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        def googleMirror = System.getenv('MANA_GOOGLE_MIRROR')
+        def mavenMirror = System.getenv('MANA_MAVEN_MIRROR')
+        if (googleMirror) maven { url = uri(googleMirror) }
+        if (mavenMirror) maven { url = uri(mavenMirror) }
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}
 rootProject.name = 'ManaAndroid'
 include ':app'
-

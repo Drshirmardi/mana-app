@@ -13,6 +13,7 @@
 /backend/.env
 /backend/data/
 /backend/migration-source/
+/backend/seed/database/*.sqlite-*
 /backend/server
 /backend/server.exe
 /backend/mana-server

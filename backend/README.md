@@ -8,6 +8,10 @@ expiry and are checked against the current session and entitlement on each
 request. Treat their query strings as sensitive and omit them from access logs.
 The new media API continues to require bearer authentication.
 
+## Source layout
+
+The API router and health endpoints live in `internal/api`. Endpoint handlers are grouped by feature under its subdirectories: `auth`, `billing`, `content`, `admin`, `ai`, and `updates`. `adminauth` shares admin-session validation with media handling, while `shared` contains response and data helpers used by multiple features. The router wires these handlers together without defining their behavior.
+
 ## Run locally
 
 ```sh
@@ -19,6 +23,14 @@ docker compose up -d --build
 On Linux, the API and migration containers run as UID/GID `10001`. Prepare the bind-mounted data directory with this ownership before starting or importing. For an existing restored directory, ensure its contents are writable by that UID as well. Configure `.env` before starting the service.
 
 Configure provider SMS, OTP HMAC, and admin credentials before starting the production API. Startup rejects incomplete production SMS/auth/admin settings and an invalid public API origin; if payments are enabled, it also validates the gateway secrets and URLs. Keep `.env`, the migration source directory, and `data/` out of Git.
+
+## Bundled database and media
+
+`seed/` contains the SQLite snapshot and its media. It includes real user, session, subscription, and payment records. Keep the repository private and review access before pushing this snapshot.
+
+On the first start, the server copies `seed/` into `data/` when no local database exists. Existing runtime data is kept. Published media URLs are updated to `MANA_PUBLIC_API_URL` at startup. The Docker image includes the seed, and Compose keeps runtime changes in the `data/` volume.
+
+To export a new snapshot, run `python scripts/export-seed.py --output <new-directory>` from `backend/`. Review the new directory before replacing `seed/`. Runtime changes do not automatically update the bundled snapshot.
 
 Go dependencies are fetched through `GOPROXY` during the image build. The default is `https://proxy.golang.com.cn,direct`; set `GOPROXY` in `.env` to another Go module mirror or `https://proxy.golang.org,direct` if the mirror is unavailable.
 

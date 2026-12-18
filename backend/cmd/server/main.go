@@ -14,7 +14,8 @@ import (
 
 	"mana-app/backend/internal/config"
 	"mana-app/backend/internal/database"
-	"mana-app/backend/internal/httpapi"
+	"mana-app/backend/internal/api"
+	contentapi "mana-app/backend/internal/api/content"
 )
 
 func main() {
@@ -82,17 +83,25 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if err = database.InitializeFromSeed(cfg.DataDir, "./seed"); err != nil {
+		slog.Error("initialize database from seed", "error", err)
+		os.Exit(1)
+	}
 	db, err := database.Open(ctx, cfg.DataDir)
 	if err != nil {
 		slog.Error("open database", "error", err)
 		os.Exit(1)
 	}
 	defer db.Close()
-	if err = httpapi.EnsureContentArtifacts(ctx, db, cfg.DataDir); err != nil {
+	if err = contentapi.RebasePublishedMedia(ctx, db, cfg.PublicAPIURL); err != nil {
+		slog.Error("update published media URLs", "error", err)
+		os.Exit(1)
+	}
+	if err = contentapi.EnsureContentArtifacts(ctx, db, cfg.DataDir); err != nil {
 		slog.Error("prepare published content artifacts", "error", err)
 		os.Exit(1)
 	}
-	server := &http.Server{Addr: cfg.ListenAddr, Handler: httpapi.New(db, cfg), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 2 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	server := &http.Server{Addr: cfg.ListenAddr, Handler: api.New(db, cfg), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 2 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 15*time.Second)

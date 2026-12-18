@@ -6,7 +6,7 @@ Run from `backend`.
 
 ```sh
 go test ./...
-go test -race ./internal/httpapi -run 'TestAIChatProviderContractAndStream|TestCheckoutRecoveryAndDuplicateWebhook'
+go test -race ./internal/api -run 'TestAIChatProviderContractAndStream|TestCheckoutRecoveryAndDuplicateWebhook'
 go vet ./...
 docker build -t mana-api:verify .
 ```

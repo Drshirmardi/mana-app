@@ -25,7 +25,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	"mana-app/backend/internal/config"
 	"mana-app/backend/internal/database"
-	"mana-app/backend/internal/httpapi"
+	contentapi "mana-app/backend/internal/api/content"
 	medialib "mana-app/backend/internal/media"
 )
 
@@ -146,7 +146,7 @@ func main() {
 	if err = importContentSnapshot(ctx, target, snapshotPath, cfg.PublicAPIURL, filepath.Join(cfg.DataDir, "media")); err != nil {
 		log.Fatal(err)
 	}
-	if err = httpapi.EnsureContentArtifacts(ctx, target, cfg.DataDir); err != nil {
+	if err = contentapi.EnsureContentArtifacts(ctx, target, cfg.DataDir); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Println("Database migration completed. Review the reported table and row counts before switching traffic.")
@@ -259,6 +259,16 @@ func preflightMigration(ctx context.Context, source *sql.DB, mediaDir, legacyUpl
 	if err = rows.Close(); err != nil {
 		return err
 	}
+	legacyByID := make(map[string]legacyUpload, len(legacyUploads))
+	for _, upload := range legacyUploads {
+		if _, exists := assets[upload.id]; exists {
+			return fmt.Errorf("legacy upload ID conflicts with registered media: %s", upload.id)
+		}
+		if previous, exists := legacyByID[upload.id]; exists && previous.sourceName != upload.sourceName {
+			return fmt.Errorf("legacy upload ID collision: %s", upload.id)
+		}
+		legacyByID[upload.id] = upload
+	}
 
 	file, err := os.Open(snapshotPath)
 	if err != nil {
@@ -298,6 +308,9 @@ func preflightMigration(ctx context.Context, source *sql.DB, mediaDir, legacyUpl
 		id := string(match[1])
 		name, found := assets[id]
 		if !found {
+			if _, ok := legacyByID[id]; ok {
+				continue
+			}
 			return fmt.Errorf("published content references media %s missing from MediaAssets", id)
 		}
 		if _, err = os.Stat(filepath.Join(mediaDir, name)); err != nil {

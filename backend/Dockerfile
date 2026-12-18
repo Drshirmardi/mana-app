@@ -13,6 +13,7 @@ RUN addgroup -S -g 10001 mana && adduser -S -D -H -u 10001 -G mana mana && apk a
 WORKDIR /app
 COPY --from=build /mana-server /app/mana-server
 COPY --from=build /mana-migrate /app/mana-migrate
+COPY --from=build /src/seed /app/seed
 USER mana
 EXPOSE 8080
 ENTRYPOINT ["/app/mana-server"]

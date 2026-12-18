@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"mana-app/backend/internal/database"
-	"mana-app/backend/internal/httpapi"
+	contentapi "mana-app/backend/internal/api/content"
 	medialib "mana-app/backend/internal/media"
 )
 
@@ -161,7 +161,7 @@ func TestMySQLFullMigrationRehearsal(t *testing.T) {
 	if err = importContentSnapshot(ctx, target, snapshotPath, "https://api.mana-app.ir", mediaDir); err != nil {
 		t.Fatal(err)
 	}
-	if err = httpapi.EnsureContentArtifacts(ctx, target, dataDir); err != nil {
+	if err = contentapi.EnsureContentArtifacts(ctx, target, dataDir); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -219,7 +219,7 @@ func checkLegacySnapshot(t *testing.T, ctx context.Context, db *sql.DB, path str
 	if err != nil {
 		t.Fatal(err)
 	}
-	content, err := httpapi.BuildPublishedContent(ctx, db, origin)
+	content, err := contentapi.BuildPublishedContent(ctx, db, origin)
 	if err != nil {
 		t.Fatal(err)
 	}

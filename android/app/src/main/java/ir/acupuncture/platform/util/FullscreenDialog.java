@@ -87,11 +87,14 @@ public class FullscreenDialog extends DialogFragment implements View.OnClickList
         } else {
             Uri updateUri = Uri.parse(forceUpdate.getLink() == null ? "" : forceUpdate.getLink());
             String updateHost = updateUri.getHost() == null ? "" : updateUri.getHost().toLowerCase(java.util.Locale.US);
+            Uri apiOrigin = Uri.parse(ir.persiscode.subscribebazaar.BuildConfig.MANA_API_ORIGIN);
             if (!"https".equals(updateUri.getScheme())
-                    || !("www.mana-app.ir".equals(updateHost) || "mana-app.ir".equals(updateHost))
+                    || !(apiOrigin.getHost().equalsIgnoreCase(updateHost)
+                    || "www.mana-app.ir".equals(updateHost) || "mana-app.ir".equals(updateHost))
                     || updateUri.getUserInfo() != null
                     || (updateUri.getPort() != -1 && updateUri.getPort() != 443)) {
-                updateUri = Uri.parse("https://www.mana-app.ir/products/teb-soozani/download.php");
+                updateUri = Uri.parse(ir.persiscode.subscribebazaar.BuildConfig.MANA_API_ORIGIN
+                        + "/products/teb-soozani/download.php");
             }
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, updateUri));

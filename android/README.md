@@ -6,7 +6,36 @@ Open this `android` folder in Android Studio.
 
 Build a debug APK with `gradlew assembleDebug`. The resulting file is `app/build/outputs/apk/debug/app-debug.apk`. Local copies can go in `output/`, which Git ignores.
 
-The original Android Studio project and signing key were not included. Debug builds use a debug key and cannot update an existing release-signed installation.
+Debug builds use a debug key and cannot update an existing release-signed installation.
+
+## GitHub releases for mana-go
+
+The `Release Mana Go Android` workflow builds a signed APK when Android files
+or the workflow change on `mana-go`. It publishes the APK in GitHub Releases
+with a `mana-go-android` tag and the production API origin
+`https://api.mana-app.ir`.
+
+Configure these repository Actions secrets once
+
+- `MANA_ANDROID_KEYSTORE_BASE64` contains the base64-encoded release keystore.
+- `MANA_ANDROID_STORE_PASSWORD` contains its store password.
+- `MANA_ANDROID_KEY_ALIAS` contains the release key alias.
+- `MANA_ANDROID_KEY_PASSWORD` contains the key password.
+
+The workflow checks the APK certificate against the existing release
+certificate. Keep the keystore and passwords outside Git. Optional repository
+variables `MANA_GOOGLE_MIRROR` and `MANA_MAVEN_MIRROR` select dependency
+mirrors.
+
+Increase `versionCode` in `app/build.gradle` for every update users should
+receive, and set `versionName` to the intended display version. A separate
+release is created for each matching push.
+
+The Go update endpoint serves an APK from the server's `data/releases/`
+directory. To offer a GitHub release through the app, copy its APK there and
+set `MANA_ANDROID_APK_FILE`, `MANA_ANDROID_VERSION_CODE` and
+`MANA_ANDROID_VERSION_NAME` in the server's `.env`. Restart the API after
+updating the configuration.
 
 ## Go backend integration
 

@@ -1,0 +1,113 @@
+name: Release Mana Go Android
+
+on:
+  push:
+    branches: [mana-go]
+    paths:
+      - android/**
+      - .github/workflows/release-mana-go-android.yml
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Android SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"'
+
+      - name: Prepare release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MANA_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.MANA_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MANA_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MANA_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo "::error::Configure the four MANA_ANDROID signing secrets before publishing."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/mana-release.jks"
+
+      - name: Build signed release APK
+        working-directory: android
+        env:
+          MANA_RELEASE_STORE_FILE: ${{ runner.temp }}/mana-release.jks
+          MANA_RELEASE_STORE_PASSWORD: ${{ secrets.MANA_ANDROID_STORE_PASSWORD }}
+          MANA_RELEASE_KEY_ALIAS: ${{ secrets.MANA_ANDROID_KEY_ALIAS }}
+          MANA_RELEASE_KEY_PASSWORD: ${{ secrets.MANA_ANDROID_KEY_PASSWORD }}
+          MANA_GOOGLE_MIRROR: ${{ vars.MANA_GOOGLE_MIRROR }}
+          MANA_MAVEN_MIRROR: ${{ vars.MANA_MAVEN_MIRROR }}
+        run: bash ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Verify and name APK
+        id: package
+        run: |
+          set -euo pipefail
+          apk=$(python3 - <<'PY'
+          import json, os, pathlib, re, shutil
+
+          output = pathlib.Path("android/app/build/outputs/apk/release")
+          metadata = json.loads((output / "output-metadata.json").read_text())
+          if metadata["applicationId"] != "ir.persiscode.subscribebazaar" or len(metadata["elements"]) != 1:
+              raise SystemExit("Unexpected release variant")
+          element = metadata["elements"][0]
+          version, code = element["versionName"], str(element["versionCode"])
+          filename = element["outputFile"]
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version) or not code.isdigit():
+              raise SystemExit("Invalid version")
+          if pathlib.Path(filename).name != filename:
+              raise SystemExit("Invalid APK filename")
+          apk = pathlib.Path(os.environ["RUNNER_TEMP"]) / f"mana-go-android-v{version}-{code}.apk"
+          shutil.copyfile(output / filename, apk)
+          tag = f"mana-go-android-v{version}-{code}-{os.environ['GITHUB_SHA'][:12]}"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as result:
+              result.write(f"apk={apk}\nversion={version}\ncode={code}\ntag={tag}\n")
+          print(apk)
+          PY
+          )
+          cert=$("$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          [[ "$cert" == "32492be61d75c203a194fcd52a0c3f52fcb19ed31723a5ad8ae70b242c01d98b" ]] ||
+            { echo "::error::APK signing certificate does not match the existing release."; exit 1; }
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          APK: ${{ steps.package.outputs.apk }}
+          TAG: ${{ steps.package.outputs.tag }}
+          VERSION: ${{ steps.package.outputs.version }}
+          CODE: ${{ steps.package.outputs.code }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/mana-release-notes.md"
+          printf '%s\n' \
+            "نسخه اندروید Mana Go، ساخته‌شده از برنچ mana-go" \
+            "" \
+            "نسخه $VERSION، کد $CODE" \
+            "" \
+            "اتصال به بک‌اند Go از طریق https://api.mana-app.ir" \
+            "" \
+            "Commit: $GITHUB_SHA" > "$notes"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" \
+              --title "Mana Go Android v$VERSION ($CODE)" --notes-file "$notes"
+          fi
+
+      - name: Remove temporary signing file
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/mana-release.jks"

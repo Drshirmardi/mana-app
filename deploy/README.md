@@ -75,3 +75,13 @@ python backend/scripts/export-seed.py --data-dir <data-directory> --output <new-
 Verify it with python backend/scripts/verify-seed.py <new-directory> before
 replacing backend/seed and committing the result. Updating an existing
 installation never replaces its live database with the snapshot.
+
+## Android releases
+
+The Android workflow publishes signed APKs to GitHub Releases. To make a
+release available through the Go update endpoint, place the APK in
+`/opt/mana-go/data/releases/` and set `MANA_ANDROID_APK_FILE`,
+`MANA_ANDROID_VERSION_CODE` and `MANA_ANDROID_VERSION_NAME` in
+`/opt/mana-go/.env`. Run `sudo bash deploy/install.sh start` from the
+repository checkout to apply the configuration. The APK filename must match
+`MANA_ANDROID_APK_FILE`.

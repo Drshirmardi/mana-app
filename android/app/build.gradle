@@ -2,9 +2,22 @@ plugins { id 'com.android.application' }
 
 def manaReleaseSigningFile = new File(System.getProperty('user.home'), '.android/mana-app-release.properties')
 def manaReleaseSigning = new Properties()
-if (manaReleaseSigningFile.exists()) {
+def manaSigningEnv = [
+    storeFile: System.getenv('MANA_RELEASE_STORE_FILE'),
+    storePassword: System.getenv('MANA_RELEASE_STORE_PASSWORD'),
+    keyAlias: System.getenv('MANA_RELEASE_KEY_ALIAS'),
+    keyPassword: System.getenv('MANA_RELEASE_KEY_PASSWORD')
+]
+def manaSigningFromEnv = manaSigningEnv.values().any { it }
+if (manaSigningFromEnv) {
+    if (!manaSigningEnv.values().every { it }) {
+        throw new GradleException('Release signing environment is incomplete.')
+    }
+    manaSigningEnv.each { key, value -> manaReleaseSigning.setProperty(key, value) }
+} else if (manaReleaseSigningFile.exists()) {
     manaReleaseSigningFile.withInputStream { manaReleaseSigning.load(it) }
 }
+def manaSigningConfigured = !manaReleaseSigning.isEmpty()
 
 android {
     namespace 'ir.persiscode.subscribebazaar'
@@ -23,7 +36,7 @@ android {
 
     signingConfigs {
         release {
-            if (manaReleaseSigningFile.exists()) {
+            if (manaSigningConfigured) {
                 storeFile file(manaReleaseSigning.getProperty('storeFile'))
                 storePassword manaReleaseSigning.getProperty('storePassword')
                 keyAlias manaReleaseSigning.getProperty('keyAlias')
@@ -40,7 +53,7 @@ android {
             }
         }
         release {
-            if (manaReleaseSigningFile.exists()) signingConfig signingConfigs.release
+            if (manaSigningConfigured) signingConfig signingConfigs.release
         }
     }
 

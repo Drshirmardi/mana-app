@@ -1,0 +1,47 @@
+<style>
+.user-table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+.user-table th,.user-table td{padding:10px 8px;border-bottom:1px solid #e5e8ef;vertical-align:top}
+.user-table th{color:#59627a;background:#f7f8fb}.user-table-wrap{overflow:auto}
+.user-status{display:inline-block;border-radius:20px;padding:3px 9px;background:#e9ecf7;font-size:12px}
+.user-status.active{background:#d9f4e4;color:#17613b}.user-status.expired{background:#fff0d6;color:#815b00}
+.user-detail{overflow-wrap:anywhere}.user-detail h3{font-size:15px;margin:20px 0 8px}
+.media-unavailable{display:inline-block;color:#6e7890;background:#f1f3f8;border-radius:6px;padding:8px;font-size:12px}
+@media(max-width:760px){#usersWorkspace .grid{grid-template-columns:1fr}}
+</style>
+<section id="usersWorkspace" class="hidden">
+  <div class="grid">
+    <section class="card">
+      <h2>فهرست کاربران</h2>
+      <p class="muted">فهرست شامل سوابق فعلی و قدیمی است. سابقهٔ درخواست کد قدیمی به‌تنهایی تأیید شماره نیست.</p>
+      <form id="userSearchForm" class="row">
+        <label class="field">شماره موبایل<input id="userSearch" type="search" placeholder="جست‌وجوی شماره" maxlength="32" dir="auto"></label>
+        <label class="field">وضعیت اشتراک<select id="userStatusFilter">
+          <option value="all">همه</option><option value="active">فعال</option><option value="scheduled">زمان‌بندی‌شده</option>
+          <option value="expired">پایان‌یافته</option><option value="none">بدون اشتراک</option>
+        </select></label>
+        <button>جست‌وجو</button>
+      </form>
+      <p id="userListMessage" class="muted" role="status"></p>
+      <div class="user-table-wrap"><table class="user-table"><thead><tr><th>موبایل</th><th>اشتراک</th><th>پایان اشتراک</th><th></th></tr></thead><tbody id="userRows"></tbody></table></div>
+      <div class="row" style="margin-top:12px"><button id="usersPrev" type="button" class="secondary">قبلی</button><span id="userPage" class="muted"></span><button id="usersNext" type="button" class="secondary">بعدی</button></div>
+    </section>
+    <section class="card user-detail">
+      <h2>جزئیات کاربر</h2>
+      <p id="userDetailMessage" class="muted" role="status">یک کاربر را از فهرست انتخاب کنید.</p>
+      <div id="userDetail" class="hidden">
+        <div id="userSummary" class="status"></div>
+        <h3>مدیریت اشتراک</h3>
+        <form id="userSubscriptionForm">
+          <div class="row"><label class="field">روزهای تمدید یا فعال‌سازی<input name="days" type="number" min="1" max="3650" value="30" required></label>
+          <label class="field">دلیل تغییر<input name="reason" maxlength="240" required></label></div>
+          <div class="row" style="margin-top:10px"><button type="submit" value="extend">تمدید / فعال‌سازی</button><button type="submit" value="expire" class="danger">پایان دادن به اشتراک</button></div>
+        </form>
+        <p class="muted">تغییر دستی اشتراک، سابقهٔ پرداخت را تغییر نمی‌دهد. زمان‌ها به UTC هستند.</p>
+        <h3>سفارش‌های اخیر</h3><div id="userOrders" class="user-table-wrap"></div>
+        <h3>تراکنش‌های اخیر</h3><div id="userTransactions" class="user-table-wrap"></div>
+        <h3>خریدهای قدیمی زرین‌پال</h3><div id="userLegacyPayments" class="user-table-wrap"></div>
+        <h3>تغییرات دستی اشتراک</h3><div id="userChanges" class="user-table-wrap"></div>
+      </div>
+    </section>
+  </div>
+</section>

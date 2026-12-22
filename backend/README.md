@@ -47,6 +47,8 @@ Go dependencies are fetched through `GOPROXY` during the image build. The defaul
 
 The Go admin panel at `/admin` uses the existing PHP admin username and `password_hash()` bcrypt digest from `MANA_ADMIN_USERNAME` and `MANA_ADMIN_PASSWORD_HASH`; PHP `$2y$` digests are accepted. Set `MANA_ADMIN_SESSION_KEY` to 32 random bytes encoded as hex (for example `openssl rand -hex 32`). Keep these values private. API endpoints also accept Basic authentication for scripts.
 
+The **Users** tab lists known phone numbers from existing account, subscription, and payment records, including available legacy login and Zarinpal purchase records. A legacy login-code request alone does not confirm a number. The tab supports search, subscription-status filters, pagination, recent orders and transactions, and manual subscription extension or expiration. Manual changes require a reason and are recorded separately from payment records. Dates shown in the panel are UTC. The panel uses the current deployment's media routes for image previews, including references stored with the old domain.
+
 ## Migration from the PHP/MySQL service
 
 1. On the existing production host, build the current published content snapshot using that installation's normal publishing process. Copy the snapshot, private media files, and complete legacy upload directory into a protected migration directory. Preserve filenames and permissions. Do not use the older rehearsal backups for cutover.

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"mana-app/backend/internal/api/shared"
+	medialib "mana-app/backend/internal/media"
 	"net/http"
 	"regexp"
 	"sort"
@@ -83,6 +84,7 @@ func (s *Handler) adminRecordList(w http.ResponseWriter, r *http.Request) {
 		shared.WriteError(w, 503, "admin records unavailable")
 		return
 	}
+	s.normalizeAdminMedia(result)
 	shared.WriteJSON(w, 200, map[string]any{"table": table, "columns": columns, "rows": result, "limit": limit, "offset": offset})
 }
 
@@ -113,7 +115,30 @@ func (s *Handler) adminRecordGet(w http.ResponseWriter, r *http.Request) {
 		shared.WriteError(w, 404, "record not found")
 		return
 	}
+	s.normalizeAdminMedia(items)
 	shared.WriteJSON(w, 200, items[0])
+}
+
+// Present stored image references using this deployment's media URLs. The
+// underlying content is left untouched until an administrator saves it.
+func (s *Handler) normalizeAdminMedia(rows []map[string]any) {
+	base := strings.TrimRight(s.cfg.PublicAPIURL, "/")
+	if base == "" {
+		return
+	}
+	for _, row := range rows {
+		for _, field := range []string{"icon", "image", "imageUrls", "imagesUrl", "treatment", "accessPoint", "focusPoint", "returnPoint", "masterPoint", "copplePoint", "activing", "attachmentPoint"} {
+			value, ok := row[field].(string)
+			if !ok {
+				continue
+			}
+			data := anyMediaURL.ReplaceAll([]byte(value), []byte(base+"/v1/media/$1"))
+			if rewritten, err := medialib.RewriteLegacyUploadURLs(data, base); err == nil {
+				data = rewritten
+			}
+			row[field] = string(data)
+		}
+	}
 }
 
 func (s *Handler) adminRecordCreate(w http.ResponseWriter, r *http.Request) {

@@ -1,0 +1,44 @@
+services:
+  mana-api:
+    image: ${MANA_IMAGE:?Set MANA_IMAGE in .env}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MANA_DATA_DIR: /srv/mana
+      MANA_LISTEN_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:${MANA_HOST_PORT:-8080}:8080"
+    volumes:
+      - ./data:/srv/mana
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "/app/mana-server", "healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [caddy]
+    restart: unless-stopped
+    environment:
+      MANA_DOMAIN: ${MANA_DOMAIN:-api.mana-app.ir}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      mana-api:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -2,11 +2,11 @@
 .env.*
 !.env.example
 data/
+seed/
 migration/
 migration-source/
 *.sqlite
 *.sqlite-*
-!seed/database/mana.sqlite
 *.apk
 server
 server.exe

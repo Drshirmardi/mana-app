@@ -12,10 +12,10 @@ import (
 	"syscall"
 	"time"
 
-	"mana-app/backend/internal/config"
-	"mana-app/backend/internal/database"
 	"mana-app/backend/internal/api"
 	contentapi "mana-app/backend/internal/api/content"
+	"mana-app/backend/internal/config"
+	"mana-app/backend/internal/database"
 )
 
 func main() {
@@ -83,8 +83,8 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err = database.InitializeFromSeed(cfg.DataDir, "./seed"); err != nil {
-		slog.Error("initialize database from seed", "error", err)
+	if info, statErr := os.Stat(filepath.Join(cfg.DataDir, "database", "mana.sqlite")); statErr != nil || !info.Mode().IsRegular() {
+		slog.Error("database file is required in the data directory", "path", filepath.Join(cfg.DataDir, "database", "mana.sqlite"), "error", statErr)
 		os.Exit(1)
 	}
 	db, err := database.Open(ctx, cfg.DataDir)

@@ -14,9 +14,16 @@ The API router and health endpoints live in `internal/api`. Endpoint handlers ar
 
 ## Run locally
 
+For a server installation using the published image, see
+[Mana Go deployment](../deploy/README.md).
+
 ```sh
 cp .env.example .env
 sudo install -d -o 10001 -g 10001 -m 0750 data
+if [ ! -e data/database/mana.sqlite ]; then
+  sudo cp -a seed/database seed/media data/
+  sudo chown -R 10001:10001 data
+fi
 docker compose up -d --build
 ```
 
@@ -24,11 +31,15 @@ On Linux, the API and migration containers run as UID/GID `10001`. Prepare the b
 
 Configure provider SMS, OTP HMAC, and admin credentials before starting the production API. Startup rejects incomplete production SMS/auth/admin settings and an invalid public API origin; if payments are enabled, it also validates the gateway secrets and URLs. Keep `.env`, the migration source directory, and `data/` out of Git.
 
-## Bundled database and media
+## External database and media
 
 `seed/` contains the SQLite snapshot and its media. It includes real user, session, subscription, and payment records. Keep the repository private and review access before pushing this snapshot.
 
-On the first start, the server copies `seed/` into `data/` when no local database exists. Existing runtime data is kept. Published media URLs are updated to `MANA_PUBLIC_API_URL` at startup. The Docker image includes the seed, and Compose keeps runtime changes in the `data/` volume.
+The image excludes `seed/`. The server requires `data/database/mana.sqlite`
+and reads media from `data/media/`. Compose mounts the host data directory
+into the container. Published media URLs are updated to
+`MANA_PUBLIC_API_URL` at startup. The server never copies a snapshot over
+the live database.
 
 To export a new snapshot, run `python scripts/export-seed.py --output <new-directory>` from `backend/`. Review the new directory before replacing `seed/`. Runtime changes do not automatically update the bundled snapshot.
 
